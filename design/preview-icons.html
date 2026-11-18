@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>像素风图标 · 豆豆工坊</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1220;color:#F5EFE4;font:14px/1.7 -apple-system,"PingFang SC",system-ui,sans-serif;padding:30px}
+h2{font-size:16px;color:#3ED9C0;margin:26px 0 14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:17px;background:#FF6B7E;border-radius:99px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+/* 首页卡片 */
+.light{width:330px;border-radius:26px;padding:16px 13px;background:#F8F3E9;
+  background-image:radial-gradient(circle,rgba(30,46,67,.06) 1px,transparent 1px);background-size:15px 15px;color:#1B2436}
+.nav{display:flex;flex-wrap:wrap;gap:9px}
+.nc{width:calc(50% - 5px);background:#fff;border:1px solid #EDE6D8;border-radius:15px;padding:13px 11px;
+  box-shadow:0 4px 11px rgba(27,36,54,.07)}
+.nc.wide{width:100%;display:flex;align-items:center;gap:9px}
+.ico{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px;margin-bottom:8px}
+.nc.wide .ico{margin-bottom:0}
+.ico img{width:30px;height:30px;display:block;image-rendering:pixelated}
+.c-photo .ico{background:#FFEDEF}.c-draw .ico{background:#E2F7F2}.c-lib .ico{background:#EFEBFF}
+.c-timer .ico{background:#FFF3D9}.c-tpl .ico{background:#E4F1FC}
+.t{font-size:15px;font-weight:700;color:#1B2436}
+.d{margin-top:3px;font-size:11.5px;color:#6E7C90;line-height:1.5}
+/* 工具条 */
+.dark{width:330px;border-radius:26px;padding:14px;background-color:#1B2436;
+  background-image:radial-gradient(circle,rgba(245,239,228,.05) 1px,transparent 1px);background-size:14px 14px}
+.tools{display:flex;gap:8px}
+.tool{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;background:#232E43;
+  border:1px solid #2E3B52;border-radius:14px;color:#A7B4C6;font-size:11px}
+.tool.on{background:#1E6C66;border-color:#3ED9C0;color:#fff}
+.tool img{width:28px;height:28px;display:block;image-rendering:pixelated}
+.acts{display:flex;gap:10px;margin-top:12px}
+.act{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;background:#232E43;
+  border:1px solid #2E3B52;border-radius:12px;color:#8FA3B3;font-size:12px}
+.act img{width:20px;height:20px;display:block;image-rendering:pixelated}
+/* 大图 */
+.big{display:flex;gap:14px;flex-wrap:wrap}
+.big figure{margin:0;text-align:center;background:#1b2436;border:1px solid #2E3B52;border-radius:14px;padding:10px}
+.big img{width:56px;height:56px;display:block;image-rendering:pixelated;margin:0 auto}
+.big figcaption{font-size:11px;color:#A7B4C6;margin-top:5px}
+.note{max-width:620px;color:#8FA0B5;font-size:12.5px;margin-top:16px}
+</style>
+<h2>像素风图标（16×16 放大 4 倍，PNG 素材）</h2>
+<div class="row">
+  <div class="light"><div class="nav">
+    <div class="nc c-photo"><div class="ico"><img src="../assets/icons/photo.png"></div><div class="t">图片转图纸</div><div class="d">照片一键变拼豆图纸</div></div>
+    <div class="nc c-draw"><div class="ico"><img src="../assets/icons/draw.png"></div><div class="t">手绘画布</div><div class="d">自由绘制 / 立体拆分</div></div>
+    <div class="nc c-lib"><div class="ico"><img src="../assets/icons/library.png"></div><div class="t">作品库</div><div class="d">收藏与管理图纸</div></div>
+    <div class="nc c-timer"><div class="ico"><img src="../assets/icons/timer.png"></div><div class="t">拼豆计时器</div><div class="d">记录制作时长</div></div>
+    <div class="nc wide c-tpl"><div class="ico"><img src="../assets/icons/templates.png"></div><div><div class="t">模板广场</div><div class="d">105 张现成拼豆图纸</div></div></div>
+  </div></div>
+  <div class="dark">
+    <div class="tools">
+      <div class="tool on"><img src="../assets/icons/pen.png">画笔</div>
+      <div class="tool"><img src="../assets/icons/fill.png">填充</div>
+      <div class="tool"><img src="../assets/icons/eraser.png">橡皮</div>
+      <div class="tool"><img src="../assets/icons/eyedropper.png">取色</div>
+      <div class="tool"><img src="../assets/icons/lasso.png">套索</div>
+    </div>
+    <div class="acts">
+      <div class="act"><img src="../assets/icons/undo.png">撤销</div>
+      <div class="act"><img src="../assets/icons/redo.png">重做</div>
+    </div>
+  </div>
+</div>
+<h2>逐个放大</h2>
+<div class="big">
+  <figure><img src="../assets/icons/photo.png"><figcaption>相机</figcaption></figure>
+  <figure><img src="../assets/icons/draw.png"><figcaption>画布</figcaption></figure>
+  <figure><img src="../assets/icons/library.png"><figcaption>书</figcaption></figure>
+  <figure><img src="../assets/icons/timer.png"><figcaption>秒表</figcaption></figure>
+  <figure><img src="../assets/icons/templates.png"><figcaption>色块</figcaption></figure>
+  <figure><img src="../assets/icons/pen.png"><figcaption>画笔</figcaption></figure>
+  <figure><img src="../assets/icons/fill.png"><figcaption>填充</figcaption></figure>
+  <figure><img src="../assets/icons/eraser.png"><figcaption>橡皮</figcaption></figure>
+  <figure><img src="../assets/icons/eyedropper.png"><figcaption>取色</figcaption></figure>
+  <figure><img src="../assets/icons/lasso.png"><figcaption>套索</figcaption></figure>
+  <figure><img src="../assets/icons/undo.png"><figcaption>撤销</figcaption></figure>
+  <figure><img src="../assets/icons/redo.png"><figcaption>重做</figcaption></figure>
+</div>
+<p class=note>全部 16×16 手绘像素图（深描边 + 糖果色），放大 4 倍存成 PNG 素材，小程序用文件路径引用 —— 不再走 data URI，任何基础库都能显示。
+生成脚本在 <code>design/gen-icons.py</code>，改形状或配色后重跑即可。</p>

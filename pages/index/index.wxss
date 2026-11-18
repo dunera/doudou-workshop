@@ -1,0 +1,176 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 48rpx 28rpx 60rpx;
+    background-color: #F8F3E9;
+    /* 拼豆钉板底纹 */
+    background-image: radial-gradient(circle, rgba(30,46,67,.07) 2rpx, transparent 2rpx);
+    background-size: 30rpx 30rpx;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26rpx;
+}
+
+/* 品牌标记：三颗糖果小豆 */
+.brand { display: flex; align-items: center; gap: 14rpx; }
+.brand-beads { position: relative; width: 74rpx; height: 30rpx; }
+.brand-beads .bb { position: absolute; border-radius: 50%; }
+.brand-beads .bb-a { width: 26rpx; height: 26rpx; left: 0; top: 2rpx; background: radial-gradient(circle at 34% 28%, #FF9FAD, #FF6B7E 62%, #E85165); }
+.brand-beads .bb-b { width: 20rpx; height: 20rpx; left: 26rpx; top: 0; background: radial-gradient(circle at 34% 28%, #FFE3AC, #FFC857 62%, #D9A020); }
+.brand-beads .bb-c { width: 16rpx; height: 16rpx; left: 46rpx; top: 12rpx; background: radial-gradient(circle at 34% 28%, #A6F2E6, #3ED9C0 62%, #23B9A3); }
+
+.title {
+    font-size: 50rpx;
+    font-weight: 800;
+    color: #1B2436;
+    letter-spacing: 2rpx;
+}
+
+.subtitle {
+    margin-top: 10rpx;
+    font-size: 26rpx;
+    color: #6E7C90;
+}
+
+/* 首屏 AI 主推大卡 */
+.ai-hero-card {
+    padding: 26rpx 24rpx 24rpx;
+    margin-bottom: 26rpx;
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF4F6 56%, #EFFCF8 100%);
+    border: 2rpx solid #FFC5CE;
+    border-radius: 32rpx;
+    box-shadow: 0 12rpx 30rpx rgba(255,107,126,.14);
+}
+.ah-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.ah-brand { display: flex; align-items: center; gap: 16rpx; min-width: 0; flex: 1; }
+.ah-ico {
+    width: 84rpx; height: 84rpx; border-radius: 26rpx; flex: none;
+    background: linear-gradient(135deg, #FF7B8D, #FF5C72);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6rpx 16rpx rgba(255,92,114,.28);
+}
+.ah-titles { display: flex; flex-direction: column; gap: 4rpx; min-width: 0; }
+.ah-title-row { display: flex; align-items: center; gap: 10rpx; flex-wrap: wrap; }
+.ah-title { font-size: 34rpx; font-weight: 800; color: #1B2436; }
+.ah-model {
+    padding: 3rpx 12rpx; border-radius: 999rpx;
+    background: #FFF3D9; border: 1rpx solid #F5D99B;
+    color: #B87B00; font-size: 19rpx; font-weight: 700;
+}
+.ah-sub { font-size: 22rpx; color: #6E7C90; }
+.ah-go { font-size: 24rpx; font-weight: 700; color: #0F6E5E; padding-left: 10rpx; flex: none; }
+.ah-desc { display: block; font-size: 23rpx; color: #4C5A6E; line-height: 1.45; margin-bottom: 18rpx; }
+.ah-actions { display: flex; align-items: center; gap: 16rpx; }
+.ah-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8rpx;
+    height: 76rpx; box-sizing: border-box; border: 2rpx solid transparent;
+    border-radius: 999rpx; font-size: 27rpx; font-weight: 700; letter-spacing: 1rpx;
+}
+.ah-btn.primary {
+    background: linear-gradient(180deg, #FF7B8D, #FF5C72); color: #FFFFFF;
+    box-shadow: 0 6rpx 16rpx rgba(255,92,114,.28);
+}
+.ah-btn.mint {
+    background: #D4F5EC; border-color: #2BBFA7; color: #0F6E5E;
+}
+.ah-btn:active { transform: translateY(2rpx) scale(.98); }
+
+.sec-label {
+    margin-bottom: 14rpx; padding-left: 14rpx; position: relative;
+    font-size: 24rpx; font-weight: 700; color: #6E7C90; letter-spacing: 2rpx;
+}
+.sec-label::before {
+    content: ""; position: absolute; left: 0; top: 6rpx;
+    width: 6rpx; height: 22rpx; border-radius: 999rpx; background: #FF6B7E;
+}
+
+.nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.nav-card {
+    width: calc(50% - 7rpx);
+    box-sizing: border-box;
+    min-height: 232rpx;
+    padding: 26rpx 22rpx;
+    margin-bottom: 18rpx;
+    background: #ffffff;
+    border: 2rpx solid #EDE6D8;
+    border-radius: 30rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-shadow: 0 8rpx 22rpx rgba(27,36,54,.07);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+/* 可爱风的按压反馈 */
+.nav-card:active { transform: translateY(2rpx) scale(.985); box-shadow: 0 3rpx 10rpx rgba(27,36,54,.06); }
+
+/* 整宽横卡（模板广场）：打破两列的节奏 */
+.nav-card.wide {
+    width: 100%;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 18rpx;
+    padding: 22rpx 24rpx;
+}
+.nav-card.wide .nav-title { margin-top: 0; }
+.nav-card.wide .nav-desc { margin-top: 4rpx; }
+.nav-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nav-arrow { font-size: 40rpx; color: #C8D6E2; line-height: 1; }
+
+/* 图标底色块：每个入口一个糖果色底 */
+.nav-ico {
+    width: 92rpx;
+    height: 92rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 28rpx;
+    background: #F8F3E9;
+    margin-bottom: 16rpx;
+}
+.nav-ic { width: 56rpx; height: 56rpx; display: block; }
+.nav-card.wide .nav-ico { margin-bottom: 0; flex: none; }
+.c-photo .nav-ico { background: #FFEDEF; }
+.c-draw .nav-ico { background: #E2F7F2; }
+.c-lib .nav-ico { background: #EFEBFF; }
+.c-timer .nav-ico { background: #FFF3D9; }
+.c-tpl .nav-ico { background: #E4F1FC; }
+.c-ai { border-color: #FFD3D9; background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F8 100%); }
+.c-ai .nav-ico { background: linear-gradient(135deg, #FF8496, #FF6B7E); }
+.ai-ico-txt { font-size: 32rpx; font-weight: 800; color: #FFFFFF; letter-spacing: 1rpx; }
+.ai-title-row { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
+.ai-badge {
+    padding: 3rpx 12rpx;
+    border-radius: 999rpx;
+    background: #FFEDEF;
+    color: #E85165;
+    font-size: 20rpx;
+    font-weight: 700;
+}
+
+.nav-emoji { display: none; }
+/* 图标本身：必须给固定尺寸，否则按 PNG 原始尺寸(80×84)渲染，会溢出圆角底块、压到卡片上 ✓ */
+.nav-ic { width: 56rpx; height: 56rpx; display: block; }
+
+.nav-title {
+    margin-top: 18rpx;
+    font-size: 32rpx;
+    font-weight: 700;
+    color: #1B2436;
+}
+
+.nav-desc {
+    margin-top: 6rpx;
+    font-size: 23rpx;
+    line-height: 1.5;
+    color: #6E7C90;
+}
+.nav-title { max-width: 100%; }

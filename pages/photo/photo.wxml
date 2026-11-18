@@ -1,0 +1,141 @@
+<view class="page">
+    <view class="header">
+        <text class="title">图片转图纸</text>
+        <text class="subtitle">照片一键变拼豆图纸 · 三视图对照 · 自动配色 + 用豆清单</text>
+    </view>
+
+    <!-- 1. 选择图片 -->
+    <view class="card">
+        <view class="card-title">1 · 选择图片</view>
+        <view class="pick-area" bindtap="chooseImage" wx:if="{{!srcImage}}">
+            <text class="pick-plus">+</text>
+            <text class="pick-text">从相册选择或拍照</text>
+        </view>
+        <view class="img-preview" wx:else>
+            <image src="{{srcImage}}" mode="aspectFit" class="preview-img"></image>
+            <view class="rechoose" bindtap="chooseImage">重新选择</view>
+        </view>
+    </view>
+
+    <!-- 2. 规格调整 -->
+    <view class="card">
+        <view class="card-title">2 · 拼豆板尺寸</view>
+        <view class="field-label">常用规格</view>
+        <view class="size-row">
+            <view class="size-chip {{item.w === gridW && item.h === gridH ? 'active' : ''}}"
+                wx:for="{{sizePresets}}" wx:key="label"
+                data-w="{{item.w}}" data-h="{{item.h}}" bindtap="selectSize">{{item.label}}</view>
+        </view>
+        <view class="field-label" style="margin-top:20rpx;">自定义（正方形边长 15–156）</view>
+        <view class="custom-row">
+            <input class="custom-input" type="number" value="{{customN}}" bindinput="onCustomInput" placeholder="边长"/>
+            <view class="custom-btn" bindtap="applyCustom">用此尺寸</view>
+        </view>
+    </view>
+
+    <!-- 3. 参数 -->
+    <view class="card">
+        <view class="card-title">3 · 转换参数</view>
+
+        <view class="field">
+            <view class="field-label row">
+                <text>颜色数量</text>
+                <text class="field-val">{{budgetUnlimited ? '不限制' : budget + ' 色'}}</text>
+            </view>
+            <slider min="3" max="30" step="1" value="{{budget}}" disabled="{{budgetUnlimited}}"
+                activeColor="#1769e0" backgroundColor="#e5e8eb" block-size="20"
+                bindchanging="setBudget" bindchange="setBudgetFinal"></slider>
+            <view class="chip {{budgetUnlimited ? 'on' : ''}}" bindtap="toggleBudgetUnlimited">不限制（全色板）</view>
+        </view>
+
+        <view class="field">
+            <text class="field-label">拼豆色板</text>
+            <picker mode="selector" range="{{paletteOptions}}" range-key="name" value="{{paletteIndex}}" bindchange="selectPalette">
+                <view class="picker">{{paletteOptions[paletteIndex].name}}（{{paletteOptions[paletteIndex].count}}色）▾</view>
+            </picker>
+        </view>
+
+        <view class="field">
+            <text class="field-label">拼豆规格</text>
+            <view class="size-row">
+                <view class="size-chip {{beadSizeMm === 5 ? 'active' : ''}}" data-mm="5" bindtap="selectBead">5mm 大豆</view>
+                <view class="size-chip {{beadSizeMm === 2.6 ? 'active' : ''}}" data-mm="2.6" bindtap="selectBead">2.6mm 小豆</view>
+            </view>
+        </view>
+
+        <button class="gen-btn" bindtap="generate" disabled="{{!srcImage || generating}}">
+            {{generating ? '生成中…' : '生成图纸'}}
+        </button>
+    </view>
+
+    <!-- 结果 -->
+    <block wx:if="{{viewState === 'result' && result}}">
+        <!-- 三视图 -->
+        <view class="card">
+            <view class="card-title">4 · 效果对照</view>
+            <view class="viewtabs">
+                <view class="viewtab {{viewTab === 'source' ? 'active' : ''}}" data-tab="source" bindtap="setViewTab">原图</view>
+                <view class="viewtab {{viewTab === 'pixel' ? 'active' : ''}}" data-tab="pixel" bindtap="setViewTab">转换图</view>
+                <view class="viewtab {{viewTab === 'grid' ? 'active' : ''}}" data-tab="grid" bindtap="setViewTab">拼豆图纸</view>
+            </view>
+            <scroll-view scroll-x="{{true}}" scroll-y="{{true}}" class="canvas-scroll">
+                <canvas type="2d" id="viewCanvas" class="view-canvas" style="width:{{canvasPx}}px;height:{{canvasPxH}}px;"></canvas>
+            </scroll-view>
+            <view class="zoom-row">
+                <view class="zoom-ctl">
+                    <view class="zoom-btn" bindtap="zoomOut">－</view>
+                    <text class="zoom-pct">{{zoomPercent || (zoom*100)}}%</text>
+                    <view class="zoom-btn" bindtap="zoomIn">＋</view>
+                    <view class="zoom-btn fit" bindtap="resetView">恢复</view>
+                </view>
+                <view class="zoom-ctl">
+                    <view class="zoom-btn mirror {{mirror ? 'on' : ''}}" bindtap="toggleMirror">⇄ 镜像</view>
+                </view>
+            </view>
+            <text class="canvas-tip">原图＝照片；转换图＝配色后的像素图；拼豆图纸＝带色号网格，照着下豆</text>
+        </view>
+
+        <!-- 用豆清单 -->
+        <view class="card">
+            <view class="card-title">5 · 用豆清单（{{result.width}}×{{result.height}}）</view>
+            <view class="stat-summary">
+                <view class="stat-item">
+                    <text class="stat-num">{{result.totalCount}}</text>
+                    <text class="stat-label">总颗数</text>
+                </view>
+                <view class="stat-item">
+                    <text class="stat-num">{{result.colorCount}}</text>
+                    <text class="stat-label">用色数</text>
+                </view>
+                <view class="stat-item">
+                    <text class="stat-num">{{beadSizeMm}}mm</text>
+                    <text class="stat-label">豆规格</text>
+                </view>
+            </view>
+
+            <view class="bead-list">
+                <view class="bead-row" wx:for="{{result.counts}}" wx:key="code">
+                    <view class="swatch" style="background:{{item.hex}};"></view>
+                    <view class="bead-info">
+                        <text class="bead-code">{{item.code}}</text>
+                        <text class="bead-name">{{item.name}}{{item.transparent ? '（透明）' : ''}}</text>
+                    </view>
+                    <view class="bead-count">
+                        <text class="count-num">{{item.count}}</text>
+                        <text class="count-pct">{{item.percent}}%</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <view class="btn-row">
+            <button class="action-btn export" bindtap="exportImage">导出到相册</button>
+            <button class="action-btn save" bindtap="saveWork">存作品库</button>
+        </view>
+        <view class="bottom-space"></view>
+    </block>
+
+    <!-- 隐藏画布：取色 & 导出 -->
+    <canvas type="2d" id="sampleCanvas" class="hidden-canvas"></canvas>
+    <canvas type="2d" id="exportCanvas" class="hidden-canvas"></canvas>
+</view>

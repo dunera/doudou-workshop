@@ -1,0 +1,74 @@
+<view class="page">
+    <view class="header">
+        <view class="title-row">
+            <text class="title">作品库</text>
+            <text class="count-pill">{{allCount > 0 ? ('共 ' + allCount + ' 件 · ') : ''}}仅存本机</text>
+        </view>
+        <text class="local-tip">💾 数据仅保存在本机，清理缓存会丢失，重要图纸建议导出备份</text>
+    </view>
+
+    <!-- 搜索与类型筛选（有作品时展示） -->
+    <view class="toolbar" wx:if="{{allCount > 0}}">
+        <view class="search-box">
+            <text class="search-ico">🔍</text>
+            <input class="search-input" placeholder="搜索作品名称…" value="{{keyword}}" bindinput="onSearchInput"/>
+            <text wx:if="{{keyword}}" class="search-clr" bindtap="clearSearch">✕</text>
+        </view>
+        <view class="filter-row">
+            <view class="filter-pill {{filterType==='all'?'on':''}}" data-t="all" bindtap="setFilter">全部</view>
+            <view class="filter-pill {{filterType==='studio'?'on':''}}" data-t="studio" bindtap="setFilter">手绘</view>
+            <view class="filter-pill {{filterType==='photo'?'on':''}}" data-t="photo" bindtap="setFilter">图片</view>
+        </view>
+    </view>
+
+    <!-- 空状态：无任何作品 -->
+    <view class="empty" wx:if="{{allCount === 0}}">
+        <view class="empty-badge">🧩</view>
+        <text class="empty-text">还没有保存的作品</text>
+        <text class="empty-sub">上传照片转拼豆，或打开画布自由创作并保存</text>
+        <view class="empty-actions">
+            <view class="empty-btn primary" bindtap="goPhoto">🪄 照片转拼豆</view>
+            <view class="empty-btn mint" bindtap="goDraw">✏️ 新建手绘</view>
+        </view>
+    </view>
+
+    <!-- 筛选无结果 -->
+    <view class="empty" wx:elif="{{list.length === 0}}">
+        <view class="empty-badge">🔎</view>
+        <text class="empty-text">没有找到匹配的作品</text>
+        <view class="empty-actions">
+            <view class="empty-btn mint" bindtap="clearSearch">查看全部作品</view>
+        </view>
+    </view>
+
+    <!-- 作品卡片列表 -->
+    <view class="work-card" wx:for="{{list}}" wx:key="id" bindtap="openDetail" data-id="{{item.id}}">
+        <view class="work-cover {{!item._done ? 'loading' : ''}}">
+            <image wx:if="{{item.cover}}" class="work-cover-img" src="{{item.cover}}" mode="aspectFit"></image>
+            <view wx:else class="work-cover-empty">{{item._done ? '🧩' : ''}}</view>
+        </view>
+
+        <view class="work-body">
+            <view class="work-top">
+                <text class="work-name">{{item.name}}</text>
+                <text class="work-rename" catchtap="renameWork" data-id="{{item.id}}" data-name="{{item.name}}">✎</text>
+            </view>
+
+            <view class="work-tags">
+                <text class="wtag {{item.rawType==='photo'?'pink':'mint'}}">{{item.typeLabel}}</text>
+                <text class="wtag" wx:if="{{item.dims}}">{{item.dims}}</text>
+                <text class="wtag" wx:if="{{item.versionCount}}">{{item.versionCount}} 个版本</text>
+            </view>
+
+            <view class="work-foot">
+                <text class="work-meta">{{item._done ? (item.totalCount + ' 颗 · ') : ''}}{{item.dateLabel}}</text>
+                <view class="work-ops">
+                    <view class="work-btn edit" catchtap="editWork" data-id="{{item.id}}">继续编辑</view>
+                    <view class="work-btn del" catchtap="deleteWork" data-id="{{item.id}}" data-name="{{item.name}}">删除</view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="bottom-space"></view>
+</view>

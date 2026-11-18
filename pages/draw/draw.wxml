@@ -1,0 +1,182 @@
+<view class="page {{fullscreen ? 'fs' : ''}}">
+
+    <!-- 顶部条：当前色 + 工具名 + 缩放 + 全屏 -->
+    <view class="topbar">
+        <view class="current-color" style="background:{{currentColor.hex}};"></view>
+        <view class="tool-info">
+            <text class="tool-label">{{toolLabel}}{{tool === 'pen' ? ' ' + currentColor.code : ''}}</text>
+            <text class="tool-hint">{{toolHint}}</text>
+        </view>
+        <view class="zoom-box">
+            <text class="zoom-pct-mini">{{zoomPercent}}%</text>
+            <slider
+                class="zoom-slider"
+                min="50"
+                max="300"
+                step="1"
+                value="{{zoomPercent}}"
+                activeColor="#1769e0"
+                backgroundColor="#e5e8eb"
+                block-size="20"
+                bindchanging="onZoomSlider"
+                bindchange="onZoomSlider"
+            ></slider>
+            <view class="zoom-btn full" bindtap="toggleFullscreen">{{fullscreen ? '退出' : '全屏'}}</view>
+        </view>
+    </view>
+
+    <!-- 分片 tabs -->
+    <scroll-view scroll-x="{{true}}" class="plate-tabs" enable-flex>
+        <view class="plate-tab {{index === currentPlate ? 'active' : ''}}" wx:for="{{plateTabs}}" wx:key="*this" data-idx="{{index}}" bindtap="switchPlate">{{item}}</view>
+        <view class="plate-tab add" bindtap="addPlate">＋新增</view>
+        <view class="plate-tab del" bindtap="removePlate">删除</view>
+    </scroll-view>
+
+    <!-- 画笔大小 -->
+    <view class="brush-row" wx:if="{{tool === 'pen' || tool === 'eraser'}}">
+        <text class="brush-label">画笔大小</text>
+        <view class="brush-chip {{brushSize === 1 ? 'on' : ''}}" data-n="1" bindtap="setBrushSize">1 格</view>
+        <view class="brush-chip {{brushSize === 2 ? 'on' : ''}}" data-n="2" bindtap="setBrushSize">2 格</view>
+        <view class="brush-chip {{brushSize === 3 ? 'on' : ''}}" data-n="3" bindtap="setBrushSize">3 格</view>
+    </view>
+
+    <!-- 文字选择器 -->
+    <view class="glyph-row" wx:if="{{tool === 'text'}}">
+        <text class="brush-label">选字</text>
+        <scroll-view scroll-x="{{true}}" class="glyph-scroll" enable-flex>
+            <view class="glyph-chip {{glyph === item ? 'on' : ''}}" wx:for="{{glyphLetters}}" wx:key="*this" data-g="{{item}}" bindtap="selectGlyph">{{item}}</view>
+            <view class="glyph-chip {{glyph === item ? 'on' : ''}}" wx:for="{{glyphNumbers}}" wx:key="*this" data-g="{{item}}" bindtap="selectGlyph">{{item}}</view>
+        </scroll-view>
+    </view>
+
+    <!-- 标尺步长 -->
+    <view class="ruler-row" wx:if="{{showRuler}}">
+        <text class="brush-label">刻度</text>
+        <view class="brush-chip {{rulerStep === 5 ? 'on' : ''}}" data-step="5" bindtap="setRulerStep">5</view>
+        <view class="brush-chip {{rulerStep === 10 ? 'on' : ''}}" data-step="10" bindtap="setRulerStep">10</view>
+        <view class="brush-chip {{rulerStep === 15 ? 'on' : ''}}" data-step="15" bindtap="setRulerStep">15</view>
+    </view>
+
+    <!-- 画布 + 右侧竖排工具栏 -->
+    <view class="canvas-wrap" id="canvasWrap" style="height:{{canvasWrapH ? canvasWrapH + 'px' : '60vh'}}">
+        <scroll-view scroll-x="{{panMode}}" scroll-y="{{panMode}}" class="canvas-scroll">
+            <canvas
+                type="2d"
+                id="drawCanvas"
+                class="draw-canvas"
+                style="width:{{displayW}}px;height:{{displayH}}px;"
+                bindtouchstart="onTouchStart"
+                bindtouchmove="onTouchMove"
+                bindtouchend="onTouchEnd"
+            ></canvas>
+        </scroll-view>
+
+        <!-- 工具栏用 cover-view 渲染，确保始终位于原生 canvas 之上（缩放后也不会被画布盖住） -->
+        <cover-view class="vtoolbar" wx:if="{{!toolbarCollapsed}}">
+            <block wx:for="{{vTools}}" wx:key="id">
+                <cover-view wx:if="{{item.type === 'sep'}}" class="vsep"></cover-view>
+                <cover-view
+                    wx:else
+                    class="vtool {{(item.type === 'tool' && tool === item.id) || (item.id === 'pan' && panMode) || (item.id === 'ruler' && showRuler) || (item.id === 'shape' && (tool === 'line' || tool === 'rect')) ? 'on' : ''}}"
+                    data-id="{{item.id}}"
+                    bindtap="onVTool"
+                >
+                    <cover-view class="vtool-icon">{{item.icon}}</cover-view>
+                    <cover-view class="vtool-name">{{item.name}}</cover-view>
+                </cover-view>
+            </block>
+            <cover-view wx:if="{{showShapeMenu}}" class="shape-menu">
+                <cover-view class="shape-item {{tool === 'line' ? 'on' : ''}}" data-shape="line" bindtap="selectShape">直线</cover-view>
+                <cover-view class="shape-item {{tool === 'rect' ? 'on' : ''}}" data-shape="rect" bindtap="selectShape">矩形</cover-view>
+            </cover-view>
+            <cover-view class="vtool collapse-btn" bindtap="toggleToolbar">
+                <cover-view class="vtool-icon">✕</cover-view>
+                <cover-view class="vtool-name">收起</cover-view>
+            </cover-view>
+        </cover-view>
+
+        <cover-view class="vtool-toggle" wx:if="{{toolbarCollapsed}}" bindtap="toggleToolbar">
+            <cover-view class="toggle-icon">🛠</cover-view>
+        </cover-view>
+    </view>
+    <text class="canvas-tip">{{panMode ? '平移模式：拖动查看大图' : toolHint}}</text>
+
+    <!-- 调色板 -->
+    <view class="card">
+        <view class="card-title">调色板（{{paletteOptions[paletteIndex].name}}）</view>
+        <scroll-view scroll-x="{{true}}" class="palette-row" enable-flex>
+            <view class="palette-chip {{tool !== 'eraser' && currentColor.code === item.code ? 'active' : ''}}" wx:for="{{paletteColors}}" wx:key="code" data-code="{{item.code}}" data-hex="{{item.hex}}" data-name="{{item.name}}" bindtap="selectColor">
+                <view class="palette-swatch" style="background:{{item.hex}};"></view>
+                <text class="palette-code">{{item.code}}</text>
+            </view>
+        </scroll-view>
+    </view>
+
+    <!-- 尺寸 / 规格 -->
+    <view class="card" id="specCard">
+        <view class="card-title">尺寸 / 规格</view>
+        <view class="size-row">
+            <view class="size-chip {{item.w === gridW && item.h === gridH ? 'active' : ''}}" wx:for="{{sizePresets}}" wx:key="label" data-w="{{item.w}}" data-h="{{item.h}}" bindtap="changeSize">{{item.label}}</view>
+        </view>
+        <view class="field">
+            <text class="field-label">拼豆色板</text>
+            <picker mode="selector" range="{{paletteOptions}}" range-key="name" value="{{paletteIndex}}" bindchange="selectPalette">
+                <view class="picker">{{paletteOptions[paletteIndex].name}}（{{paletteOptions[paletteIndex].count}}色）▾</view>
+            </picker>
+        </view>
+        <view class="size-row">
+            <view class="size-chip {{beadSizeMm === 5 ? 'active' : ''}}" data-mm="5" bindtap="selectBead">5mm 大豆</view>
+            <view class="size-chip {{beadSizeMm === 2.6 ? 'active' : ''}}" data-mm="2.6" bindtap="selectBead">2.6mm 小豆</view>
+        </view>
+        <view class="adjust-btn" bindtap="adjustParams">调整参数 ▴</view>
+    </view>
+
+    <!-- 孤立像素 -->
+    <view class="card">
+        <view class="card-title">孤立像素 <text class="card-sub">{{islandCount ? islandCount + ' 个待处理' : '无'}}</text></view>
+        <view class="island-tip">四周没有相邻豆的零散点（容易漏下或脱落），可一键清理</view>
+        <view class="island-btn {{islandCount ? '' : 'disabled'}}" bindtap="removeIslands">移除孤立像素</view>
+    </view>
+
+    <!-- 统计 -->
+    <view class="card">
+        <view class="card-title">当前片用豆（{{plateTabs[currentPlate]}}）</view>
+        <view class="stat-summary">
+            <view class="stat-item">
+                <text class="stat-num">{{stats.totalCount}}</text>
+                <text class="stat-label">本片颗数</text>
+            </view>
+            <view class="stat-item">
+                <text class="stat-num">{{stats.colorCount}}</text>
+                <text class="stat-label">用色数</text>
+            </view>
+            <view class="stat-item">
+                <text class="stat-num">{{plates.length}}</text>
+                <text class="stat-label">分片数</text>
+            </view>
+        </view>
+        <view class="bead-list">
+            <view class="bead-row" wx:for="{{stats.counts}}" wx:key="code">
+                <view class="swatch" style="background:{{item.hex}};"></view>
+                <view class="bead-info">
+                    <text class="bead-code">{{item.code}}</text>
+                    <text class="bead-name">{{item.name}}</text>
+                </view>
+                <view class="bead-count">
+                    <text class="count-num">{{item.count}}</text>
+                    <text class="count-pct">{{item.percent}}%</text>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="btn-row">
+        <button class="action-btn export" bindtap="exportCurrent">导出当前片</button>
+        <button class="action-btn save" bindtap="saveWork">存作品库</button>
+    </view>
+    <view class="bottom-space"></view>
+
+    <canvas type="2d" id="exportCanvas" class="hidden-canvas"></canvas>
+
+    <view wx:if="{{fullscreen}}" class="fs-exit" bindtap="toggleFullscreen">退出全屏</view>
+</view>

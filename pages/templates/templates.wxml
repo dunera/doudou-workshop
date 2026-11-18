@@ -1,0 +1,37 @@
+<view class="page">
+    <view class="header">
+        <text class="title">模板广场</text>
+        <text class="subtitle">现成图纸：套用 / 编辑 / 导出</text>
+    </view>
+
+    <scroll-view class="cat-tabs" scroll-x="true">
+        <view
+            class="cat-tab {{item.id === currentCat ? 'active' : ''}}"
+            wx:for="{{categories}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="switchCat"
+        >{{item.name}}</view>
+    </scroll-view>
+
+    <view class="tpl-grid">
+        <view
+            class="tpl-card"
+            wx:for="{{list}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="onTapItem"
+        >
+            <view class="canvas-wrap">
+                <!-- id 用序号：模板 id 里可能含中文（如 F_cat_奶油_none），直接做选择器会匹配失败 → 预览画不出来 -->
+                <!-- 预览用 <image>（PNG 素材 ✓）：canvas 是原生层 ✗，会闪烁 ✗ 且离开页面后残留 ✗ -->
+                <image class="tpl-canvas" src="{{item.pv}}" mode="aspectFit" lazy-load="true"/>
+            </view>
+            <text class="tpl-name">{{item.name}}</text>
+        </view>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <canvas type="2d" id="exportCanvas" class="hidden-canvas"></canvas>
+</view>

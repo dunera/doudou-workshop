@@ -1,0 +1,99 @@
+<view class="page">
+    <view class="header">
+        <view class="brand">
+            <text class="title">拼豆计时器</text>
+            <view class="brand-beads">
+                <view class="bb bb-a"></view><view class="bb bb-b"></view><view class="bb bb-c"></view>
+            </view>
+        </view>
+        <text class="subtitle">记录每一次拼豆的专注时长</text>
+    </view>
+
+    <!-- 计时主卡：暗色拼豆钉板屏幕 + 糖果质感控制区 -->
+    <view class="timer-card">
+        <view class="timer-status-bar">
+            <view class="status-pill {{running ? 'on' : (hasElapsed ? 'paused' : '')}}">
+                <view class="st-dot"></view>
+                <text>{{running ? '专注计时中' : (hasElapsed ? '已暂停' : '准备就绪')}}</text>
+            </view>
+            <text wx:if="{{laps.length > 0}}" class="lap-badge">已计次 {{laps.length}}</text>
+        </view>
+
+        <!-- 拼豆像素时钟屏幕（墨蓝钉板底纹 + 发光糖果豆子） -->
+        <view class="pegboard-screen">
+            <view class="bead-clock {{running ? 'running' : ''}}">
+                <view class="bc-bead" wx:for="{{clockBeads}}" wx:key="id" style="left:{{item.l}}%; top:{{item.t}}%; width:{{item.w}}%; height:{{item.h}}%;"></view>
+            </view>
+        </view>
+        <text class="clock-text">{{display}}</text>
+
+        <view class="ctrl-row">
+            <view class="ctrl-btn {{running ? 'pause' : 'start'}}" bindtap="toggle">
+                {{running ? '⏸ 暂停' : (hasElapsed ? '▶ 继续' : '▶ 开始拼豆')}}
+            </view>
+            <view class="ctrl-btn lap {{!running ? 'disabled' : ''}}" bindtap="lap">计次</view>
+            <view class="ctrl-btn reset" bindtap="reset">重置</view>
+        </view>
+    </view>
+
+    <!-- 备注与快捷标签 -->
+    <view class="card">
+        <view class="card-head">
+            <text class="card-title">本次备注</text>
+            <text class="card-sub">可选</text>
+        </view>
+        <view class="quick-tags">
+            <view class="q-tag" wx:for="{{quickNotes}}" wx:key="*this" data-tag="{{item}}" bindtap="addQuickNote">+ {{item}}</view>
+        </view>
+        <textarea
+            class="note-input"
+            cursor-spacing="20"
+            placeholder="如：拼底板 / 填色阶段 / 关联的作品名"
+            value="{{note}}"
+            bindinput="onNoteInput"
+            maxlength="200"
+        ></textarea>
+        <view class="save-btn {{!hasElapsed ? 'disabled' : ''}}" bindtap="saveRecord">✓ 保存本次记录</view>
+    </view>
+
+    <!-- 计次列表 -->
+    <view class="card" wx:if="{{laps.length > 0}}">
+        <view class="card-head">
+            <text class="card-title">分段计次</text>
+            <text class="card-badge">{{laps.length}} 段</text>
+        </view>
+        <view class="lap-row" wx:for="{{laps}}" wx:key="idx">
+            <view class="lap-pill">#{{item.idx}}</view>
+            <text class="lap-dur">+{{item.durationLabel}}</text>
+            <text class="lap-total">累计 {{item.totalLabel}}</text>
+        </view>
+    </view>
+
+    <!-- 历史记录 -->
+    <view class="card">
+        <view class="card-head">
+            <text class="card-title">专注足迹</text>
+            <view class="history-summary" wx:if="{{history.length > 0}}">
+                <text class="hs-num">{{history.length}}</text> 次 · 共 <text class="hs-num">{{totalDurationLabel}}</text>
+            </view>
+        </view>
+        <view class="empty-sub" wx:if="{{history.length === 0}}">
+            <view class="empty-beads"><view class="eb eb-a"></view><view class="eb eb-b"></view><view class="eb eb-c"></view></view>
+            <text>还没有保存的计时记录，开始你的第一颗豆吧</text>
+        </view>
+        <view class="rec-row" wx:for="{{history}}" wx:key="id">
+            <view class="rec-dot"></view>
+            <view class="rec-main">
+                <view class="rec-top">
+                    <text class="rec-dur">{{item.durationLabel}}</text>
+                    <text class="rec-lap-pill" wx:if="{{item.lapCount > 0}}">{{item.lapCount}}次计次</text>
+                </view>
+                <text class="rec-meta">{{item.dateLabel}}</text>
+                <text class="rec-note" wx:if="{{item.note}}">{{item.note}}</text>
+            </view>
+            <view class="rec-del" catchtap="deleteRecord" data-id="{{item.id}}">删除</view>
+        </view>
+    </view>
+
+    <view class="bottom-space"></view>
+</view>

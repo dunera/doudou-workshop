@@ -1,0 +1,67 @@
+<view class="page">
+    <view class="header">
+        <view class="brand">
+            <text class="title">拼豆图纸设计</text>
+            <view class="brand-beads">
+                <view class="bb bb-a"></view><view class="bb bb-b"></view><view class="bb bb-c"></view>
+            </view>
+        </view>
+        <text class="subtitle">AI 创意生图 · 照片转图 · 手绘 · 计时收藏</text>
+    </view>
+
+    <!-- 首屏核心主推：AI 拼豆创意工坊 -->
+    <view class="ai-hero-card" bindtap="goAiStudio">
+        <view class="ah-top">
+            <view class="ah-brand">
+                <view class="ah-ico"><text class="ai-ico-txt">AI</text></view>
+                <view class="ah-titles">
+                    <view class="ah-title-row">
+                        <text class="ah-title">AI 拼豆创意工坊</text>
+                        <text class="ah-model">混元 3.5</text>
+                    </view>
+                    <text class="ah-sub">图生图 / 文生图 · 6 种拼豆初版画风</text>
+                </view>
+            </view>
+            <text class="ah-go">进入 ›</text>
+        </view>
+        <text class="ah-desc">上传照片或输入灵感，AI 直出可编辑拼豆图纸</text>
+        <view class="ah-actions">
+            <view class="ah-btn primary" catchtap="goAiImage">🪄 照片转拼豆风</view>
+            <view class="ah-btn mint" catchtap="goAiText">✨ 文生图创作</view>
+        </view>
+    </view>
+
+    <view class="sec-label"><text>常用功能</text></view>
+
+    <view class="nav-grid">
+        <view class="nav-card c-photo" bindtap="goPhoto">
+            <view class="nav-ico"><image class="nav-ic" src="{{icons.photo}}" mode="aspectFit"/></view>
+            <text class="nav-title">图片转图纸</text>
+            <text class="nav-desc">照片一键变拼豆图纸</text>
+        </view>
+        <view class="nav-card c-draw" bindtap="goDraw">
+            <view class="nav-ico"><image class="nav-ic" src="{{icons.draw}}" mode="aspectFit"/></view>
+            <text class="nav-title">手绘画布</text>
+            <text class="nav-desc">自由绘制 / 立体拆分</text>
+        </view>
+        <view class="nav-card c-lib" bindtap="goWorks">
+            <view class="nav-ico"><image class="nav-ic" src="{{icons.library}}" mode="aspectFit"/></view>
+            <text class="nav-title">作品库</text>
+            <text class="nav-desc">收藏与管理图纸</text>
+        </view>
+        <view class="nav-card c-timer" bindtap="goTimer">
+            <view class="nav-ico"><image class="nav-ic" src="{{icons.timer}}" mode="aspectFit"/></view>
+            <text class="nav-title">拼豆计时器</text>
+            <text class="nav-desc">记录制作时长</text>
+        </view>
+        <!-- 模板广场：整宽横卡，打破两列的节奏 -->
+        <view class="nav-card wide c-tpl" bindtap="goTemplates">
+            <view class="nav-ico"><image class="nav-ic" src="{{icons.templates}}" mode="aspectFit"/></view>
+            <view class="nav-text">
+                <text class="nav-title">模板广场</text>
+                <text class="nav-desc">148 张现成拼豆图纸，选一张直接进画布编辑</text>
+            </view>
+            <text class="nav-arrow">›</text>
+        </view>
+    </view>
+</view>

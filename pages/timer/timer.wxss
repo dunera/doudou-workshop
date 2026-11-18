@@ -1,0 +1,337 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 28rpx 60rpx;
+    background-color: #F8F3E9;
+    /* 拼豆钉板底纹 */
+    background-image: radial-gradient(circle, rgba(30,46,67,.06) 2rpx, transparent 2rpx);
+    background-size: 30rpx 30rpx;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26rpx;
+}
+
+.brand { display: flex; align-items: center; gap: 14rpx; }
+.brand-beads { position: relative; width: 74rpx; height: 30rpx; }
+.brand-beads .bb { position: absolute; border-radius: 50%; }
+.brand-beads .bb-a { width: 24rpx; height: 24rpx; left: 0; top: 3rpx; background: radial-gradient(circle at 34% 28%, #FF9FAD, #FF6B7E 62%, #E85165); }
+.brand-beads .bb-b { width: 18rpx; height: 18rpx; left: 26rpx; top: 0; background: radial-gradient(circle at 34% 28%, #FFE3AC, #FFC857 62%, #D9A020); }
+.brand-beads .bb-c { width: 14rpx; height: 14rpx; left: 46rpx; top: 12rpx; background: radial-gradient(circle at 34% 28%, #A6F2E6, #3ED9C0 62%, #23B9A3); }
+
+.title {
+    font-size: 48rpx;
+    font-weight: 800;
+    letter-spacing: 2rpx;
+    color: #1B2436;
+}
+
+.subtitle {
+    margin-top: 8rpx;
+    font-size: 25rpx;
+    color: #6E7C90;
+}
+
+/* 计时主卡 */
+.timer-card {
+    position: relative;
+    box-sizing: border-box;
+    padding: 28rpx 26rpx 34rpx;
+    margin-bottom: 24rpx;
+    background: #ffffff;
+    border: 2rpx solid #EDE6D8;
+    border-radius: 32rpx;
+    box-shadow: 0 10rpx 28rpx rgba(27,36,54,.08);
+    overflow: hidden;
+}
+
+.timer-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20rpx;
+}
+.status-pill {
+    display: inline-flex; align-items: center; gap: 10rpx;
+    padding: 8rpx 18rpx; border-radius: 999rpx;
+    background: #F5EFE4; color: #6E7C90; font-size: 22rpx; font-weight: 600;
+}
+.st-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #A7B4C6; }
+.status-pill.on { background: #FFEDEF; color: #E85165; }
+.status-pill.on .st-dot { background: #FF6B7E; box-shadow: 0 0 8rpx rgba(255,107,126,.7); }
+.status-pill.paused { background: #FFF3D9; color: #B87B00; }
+.status-pill.paused .st-dot { background: #FFC857; }
+.lap-badge {
+    padding: 6rpx 16rpx; border-radius: 999rpx;
+    background: #E2F7F2; color: #168F7B; font-size: 21rpx; font-weight: 700;
+}
+
+/* 墨蓝钉板显示屏：衬托糖果豆子时钟 */
+.pegboard-screen {
+    padding: 28rpx 22rpx;
+    background-color: #1B2436;
+    background-image: radial-gradient(circle, rgba(245,239,228,.07) 2rpx, transparent 2rpx);
+    background-size: 20rpx 20rpx;
+    border-radius: 24rpx;
+    border: 2rpx solid #2E3B52;
+    box-shadow: inset 0 4rpx 14rpx rgba(0,0,0,.35);
+}
+
+/* 豆子像素时钟：每个像素是一颗带高光的小豆 */
+.bead-clock { position: relative; width: 100%; height: 0; padding-bottom: 17.5%; }
+.bc-bead {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #F5EFE4 60%, #C7BEA9 100%);
+    box-shadow: 0 2rpx 4rpx rgba(0,0,0,.35);
+}
+/* 运行中：换成发光糖果珊瑚豆 */
+.bead-clock.running .bc-bead {
+    background: radial-gradient(circle at 34% 28%, #FFB7C2 0%, #FF6B7E 58%, #D94156 100%);
+    box-shadow: 0 2rpx 6rpx rgba(255,107,126,.45);
+}
+.clock-text { position: absolute; width: 1rpx; height: 1rpx; overflow: hidden; opacity: 0; }
+
+.ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 14rpx;
+    margin-top: 26rpx;
+}
+
+.ctrl-btn {
+    height: 82rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27rpx;
+    font-weight: 700;
+    border-radius: 999rpx;
+    box-sizing: border-box;
+    transition: transform .12s ease, opacity .12s ease;
+}
+
+/* 主按钮：开始 / 暂停 */
+.ctrl-btn.start,
+.ctrl-btn.pause {
+    flex: 1.8;
+    background: linear-gradient(180deg, #FF8496, #FF6B7E);
+    color: #22101A;
+    box-shadow: 0 6rpx 18rpx rgba(255,107,126,.30);
+}
+
+/* 次按钮：计次 */
+.ctrl-btn.lap {
+    flex: 1;
+    background: #E2F7F2;
+    color: #168F7B;
+    border: 2rpx solid #3ED9C0;
+}
+.ctrl-btn.lap.disabled { opacity: .45; }
+
+/* 幽灵按钮：重置 */
+.ctrl-btn.reset {
+    flex: 1;
+    background: #F8F3E9;
+    color: #6E7C90;
+    border: 2rpx solid #E2D9C8;
+}
+
+.ctrl-btn:active { transform: translateY(2rpx) scale(.97); opacity: .9; }
+
+/* 通用卡片 */
+.card {
+    box-sizing: border-box;
+    padding: 28rpx 28rpx 30rpx;
+    margin-bottom: 22rpx;
+    background: #ffffff;
+    border: 2rpx solid #EDE6D8;
+    border-radius: 30rpx;
+    box-shadow: 0 8rpx 22rpx rgba(27,36,54,.06);
+}
+
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18rpx;
+}
+
+.card-title {
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #1B2436;
+}
+.card-sub { font-size: 22rpx; color: #A7B4C6; }
+.card-badge {
+    padding: 4rpx 14rpx; border-radius: 999rpx;
+    background: #F8F3E9; color: #6E7C90; font-size: 22rpx; font-weight: 600;
+}
+
+.quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10rpx;
+    margin-bottom: 16rpx;
+}
+.q-tag {
+    padding: 8rpx 18rpx;
+    border-radius: 999rpx;
+    background: #F8F3E9;
+    border: 1rpx solid #E5DEC9;
+    color: #4C5A6E;
+    font-size: 22rpx;
+    font-weight: 600;
+}
+.q-tag:active { background: #E2F7F2; border-color: #3ED9C0; color: #168F7B; }
+
+.note-input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 120rpx;
+    padding: 18rpx 20rpx;
+    font-size: 26rpx;
+    line-height: 1.45;
+    color: #1B2436;
+    background: #FBF7EF;
+    border: 2rpx solid #EDE6D8;
+    border-radius: 20rpx;
+}
+
+.note-input:focus { border-color: #3ED9C0; }
+
+/* 保存按钮：内嵌在备注卡底部，操作闭环更自然 */
+.save-btn {
+    margin-top: 20rpx;
+    height: 84rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28rpx;
+    font-weight: 800;
+    letter-spacing: 2rpx;
+    color: #22101A;
+    background: linear-gradient(180deg, #FF8496, #FF6B7E);
+    border-radius: 999rpx;
+    box-shadow: 0 6rpx 18rpx rgba(255,107,126,.26);
+}
+.save-btn.disabled { opacity: .45; box-shadow: none; }
+.save-btn:active { transform: translateY(2rpx) scale(.985); }
+
+/* 计次 */
+.lap-row {
+    display: flex;
+    align-items: center;
+    padding: 16rpx 0;
+    border-bottom: 2rpx solid #F3EDE0;
+}
+.lap-row:last-child { border-bottom: none; padding-bottom: 4rpx; }
+
+.lap-pill {
+    padding: 4rpx 14rpx;
+    margin-right: 16rpx;
+    border-radius: 999rpx;
+    background: #E2F7F2;
+    color: #168F7B;
+    font-size: 22rpx;
+    font-weight: 700;
+}
+
+.lap-dur {
+    flex: 1;
+    font-size: 29rpx;
+    font-weight: 700;
+    color: #1B2436;
+    font-variant-numeric: tabular-nums;
+}
+
+.lap-total {
+    font-size: 24rpx;
+    color: #8E9BAE;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 历史汇总 & 列表 */
+.history-summary { font-size: 22rpx; color: #6E7C90; }
+.hs-num { color: #E85165; font-weight: 700; }
+
+.empty-sub {
+    font-size: 25rpx;
+    color: #A7B4C6;
+    text-align: center;
+    padding: 28rpx 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14rpx;
+}
+
+/* 空态：三颗糖果小豆 */
+.empty-beads { position: relative; width: 92rpx; height: 40rpx; }
+.empty-beads .eb { position: absolute; border-radius: 50%; }
+.empty-beads .eb-a { width: 30rpx; height: 30rpx; left: 0; top: 6rpx; background: radial-gradient(circle at 34% 28%, #A6F2E6, #3ED9C0 62%, #23B9A3); }
+.empty-beads .eb-b { width: 24rpx; height: 24rpx; left: 34rpx; top: 0; background: radial-gradient(circle at 34% 28%, #FFE3AC, #FFC857 62%, #D9A020); }
+.empty-beads .eb-c { width: 20rpx; height: 20rpx; left: 62rpx; top: 16rpx; background: radial-gradient(circle at 34% 28%, #D9D0FF, #B9A7FF 62%, #8E7BD6); }
+
+.rec-row {
+    display: flex;
+    align-items: center;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #F3EDE0;
+}
+.rec-row:last-child { border-bottom: none; padding-bottom: 4rpx; }
+
+.rec-dot {
+    width: 18rpx; height: 18rpx; border-radius: 50%; flex: none; margin-right: 18rpx;
+    background: radial-gradient(circle at 34% 28%, #FF9FAD, #FF6B7E 65%, #E85165);
+}
+
+.rec-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+.rec-top { display: flex; align-items: center; gap: 12rpx; }
+
+.rec-dur {
+    font-size: 32rpx;
+    font-weight: 800;
+    color: #1B2436;
+    font-variant-numeric: tabular-nums;
+}
+.rec-lap-pill {
+    padding: 2rpx 12rpx; border-radius: 999rpx;
+    background: #FFF3D9; color: #B87B00; font-size: 20rpx; font-weight: 600;
+}
+
+.rec-meta {
+    margin-top: 4rpx;
+    font-size: 22rpx;
+    color: #8E9BAE;
+}
+
+.rec-note {
+    margin-top: 6rpx;
+    font-size: 23rpx;
+    color: #4C5A6E;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rec-del {
+    flex-shrink: 0;
+    margin-left: 16rpx;
+    padding: 10rpx 22rpx;
+    font-size: 23rpx;
+    font-weight: 600;
+    color: #E85165;
+    background: #FFEDEF;
+    border-radius: 999rpx;
+}
+
+.bottom-space {
+    height: 40rpx;
+}

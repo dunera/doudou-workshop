@@ -1,0 +1,408 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 28rpx 60rpx;
+    background: #f5f7fa;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 28rpx;
+}
+
+.title {
+    font-size: 48rpx;
+    font-weight: 700;
+    color: #1f2329;
+}
+
+.subtitle {
+    margin-top: 10rpx;
+    font-size: 26rpx;
+    color: #646a73;
+}
+
+.card {
+    box-sizing: border-box;
+    padding: 32rpx;
+    margin-bottom: 24rpx;
+    background: #ffffff;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 24rpx;
+}
+
+.card-title {
+    margin-bottom: 24rpx;
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+/* 选图 */
+.pick-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 280rpx;
+    border: 3rpx dashed #c5ccd6;
+    border-radius: 16rpx;
+    background: #fafbfc;
+}
+
+.pick-plus {
+    font-size: 72rpx;
+    font-weight: 300;
+    color: #1769e0;
+    line-height: 1;
+}
+
+.pick-text {
+    margin-top: 16rpx;
+    font-size: 28rpx;
+    color: #646a73;
+}
+
+.img-preview {
+    position: relative;
+}
+
+.preview-img {
+    width: 100%;
+    height: 360rpx;
+    border-radius: 16rpx;
+    background: #f0f1f2;
+}
+
+.rechoose {
+    position: absolute;
+    right: 20rpx;
+    bottom: 20rpx;
+    padding: 10rpx 24rpx;
+    font-size: 24rpx;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 24rpx;
+}
+
+/* 参数 */
+.field {
+    margin-bottom: 28rpx;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 16rpx;
+    font-size: 26rpx;
+    color: #646a73;
+}
+
+.field-label.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.field-val {
+    font-size: 26rpx;
+    color: #1769e0;
+    font-weight: 600;
+}
+
+.field:last-child {
+    margin-bottom: 0;
+}
+
+.size-row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.size-chip {
+    margin: 0 16rpx 16rpx 0;
+    padding: 14rpx 28rpx;
+    font-size: 26rpx;
+    color: #1f2329;
+    background: #f2f3f5;
+    border-radius: 12rpx;
+    border: 2rpx solid transparent;
+}
+
+.size-chip.active {
+    color: #1769e0;
+    background: #eaf2ff;
+    border-color: #1769e0;
+}
+
+.custom-row {
+    display: flex;
+    align-items: center;
+}
+
+.custom-input {
+    flex: 1;
+    margin-right: 16rpx;
+    padding: 18rpx 20rpx;
+    font-size: 28rpx;
+    color: #1f2329;
+    background: #f2f3f5;
+    border-radius: 12rpx;
+}
+
+.custom-btn {
+    flex-shrink: 0;
+    padding: 18rpx 32rpx;
+    font-size: 26rpx;
+    color: #ffffff;
+    background: #1769e0;
+    border-radius: 12rpx;
+}
+
+.chip {
+    display: inline-block;
+    margin-top: 16rpx;
+    padding: 10rpx 22rpx;
+    font-size: 24rpx;
+    color: #646a73;
+    background: #f2f3f5;
+    border-radius: 10rpx;
+}
+
+.chip.on {
+    color: #1769e0;
+    background: #eaf2ff;
+}
+
+.picker {
+    padding: 20rpx 24rpx;
+    font-size: 28rpx;
+    color: #1f2329;
+    background: #f2f3f5;
+    border-radius: 12rpx;
+}
+
+.gen-btn {
+    margin-top: 8rpx;
+    background: #1769e0;
+    color: #ffffff;
+    font-size: 30rpx;
+    border-radius: 14rpx;
+}
+
+.gen-btn[disabled] {
+    background: #b9c6da;
+    color: #ffffff;
+}
+
+/* 三视图 */
+.viewtabs {
+    display: flex;
+    margin-bottom: 20rpx;
+    background: #f2f3f5;
+    border-radius: 14rpx;
+    padding: 6rpx;
+}
+
+.viewtab {
+    flex: 1;
+    text-align: center;
+    padding: 16rpx 0;
+    font-size: 26rpx;
+    color: #646a73;
+    border-radius: 10rpx;
+}
+
+.viewtab.active {
+    color: #1769e0;
+    background: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.canvas-scroll {
+    width: 100%;
+    height: 660rpx;
+    background: #ffffff;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 16rpx;
+    white-space: nowrap;
+}
+
+.view-canvas {
+    display: block;
+}
+
+.zoom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18rpx;
+}
+
+.zoom-ctl {
+    display: flex;
+    align-items: center;
+}
+
+.zoom-btn {
+    min-width: 56rpx;
+    padding: 8rpx 16rpx;
+    margin-right: 10rpx;
+    text-align: center;
+    font-size: 30rpx;
+    color: #1f2329;
+    background: #f2f3f5;
+    border-radius: 10rpx;
+}
+
+.zoom-btn.fit {
+    font-size: 24rpx;
+}
+
+.zoom-btn.mirror.on {
+    color: #ffffff;
+    background: #1769e0;
+}
+
+.zoom-pct {
+    margin-right: 10rpx;
+    padding: 8rpx 14rpx;
+    font-size: 24rpx;
+    color: #1769e0;
+    background: #eaf2ff;
+    border-radius: 10rpx;
+}
+
+.canvas-tip {
+    display: block;
+    margin-top: 16rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+    line-height: 1.5;
+}
+
+/* 用豆清单 */
+.stat-summary {
+    display: flex;
+    justify-content: space-around;
+    padding: 8rpx 0 24rpx;
+    border-bottom: 2rpx solid #f0f1f2;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-num {
+    font-size: 40rpx;
+    font-weight: 700;
+    color: #1769e0;
+}
+
+.stat-label {
+    margin-top: 6rpx;
+    font-size: 24rpx;
+    color: #646a73;
+}
+
+.bead-list {
+    margin-top: 8rpx;
+}
+
+.bead-row {
+    display: flex;
+    align-items: center;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #f5f6f7;
+}
+
+.swatch {
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: 10rpx;
+    border: 2rpx solid #e5e8eb;
+    flex-shrink: 0;
+}
+
+.bead-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-left: 20rpx;
+    overflow: hidden;
+}
+
+.bead-code {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.bead-name {
+    margin-top: 4rpx;
+    font-size: 24rpx;
+    color: #8a9099;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bead-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 90rpx;
+}
+
+.count-num {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.count-pct {
+    margin-top: 4rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+/* 操作按钮行 */
+.btn-row {
+    display: flex;
+    margin-top: 8rpx;
+}
+
+.action-btn {
+    flex: 1;
+    margin: 0 8rpx;
+    font-size: 30rpx;
+    color: #ffffff;
+    border-radius: 14rpx;
+}
+
+.action-btn:first-child {
+    margin-left: 0;
+}
+
+.action-btn.export {
+    background: #07c160;
+}
+
+.action-btn.save {
+    background: #1769e0;
+}
+
+.bottom-space {
+    height: 40rpx;
+}
+
+.hidden-canvas {
+    position: fixed;
+    left: -10000rpx;
+    top: 0;
+    width: 100rpx;
+    height: 100rpx;
+}

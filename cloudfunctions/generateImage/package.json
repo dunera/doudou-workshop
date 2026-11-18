@@ -1,0 +1,9 @@
+{
+  "name": "generateImage",
+  "version": "1.0.0",
+  "description": "AI 生图（混元 hy-image-v3.5-preview），文生图/图生图，含额度校验与云存储持久化",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.1"
+  }
+}

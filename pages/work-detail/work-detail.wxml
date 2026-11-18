@@ -1,0 +1,96 @@
+<view class="page" wx:if="{{loaded && !notFound}}">
+    <view class="header">
+        <view class="title-row">
+            <text class="title">{{workName}}</text>
+            <text class="rename-btn" bindtap="renameWork">✎</text>
+        </view>
+        <view class="meta-pills">
+            <text class="mpill {{rawType==='photo'?'pink':'mint'}}">{{typeLabel}}</text>
+            <text class="mpill" wx:if="{{paletteName}}">{{paletteName}}</text>
+            <text class="mpill">{{beadSizeMm}}mm</text>
+            <text class="mpill">共 {{plateTabs.length}} 片</text>
+        </view>
+    </view>
+
+    <!-- 分片切换 -->
+    <scroll-view wx:if="{{plateTabs.length > 1}}" class="plate-tabs" scroll-x="true">
+        <view
+            class="plate-tab {{index === currentPlate ? 'active' : ''}}"
+            wx:for="{{plateTabs}}"
+            wx:key="index"
+            data-idx="{{index}}"
+            bindtap="switchPlate"
+        >{{item}}</view>
+    </scroll-view>
+
+    <!-- 图纸预览（纯 image 展示，与页面背景同帧渲染不闪烁） -->
+    <view class="card">
+        <view class="card-head">
+            <text class="card-title">图纸预览（{{plateInfo.width}}×{{plateInfo.height}}）</text>
+            <text class="card-hint">双击全屏 · 长按保存</text>
+        </view>
+        <view class="preview-stage" bindtap="onPreviewTap">
+            <image
+                wx:if="{{previewUrl}}"
+                class="preview-img"
+                src="{{previewUrl}}"
+                mode="aspectFit"
+                show-menu-by-longpress="{{true}}"
+            ></image>
+            <view wx:else class="preview-loading">预览生成中…</view>
+        </view>
+    </view>
+
+    <!-- 用豆统计 -->
+    <view class="card">
+        <view class="card-head">
+            <text class="card-title">用豆清单</text>
+            <text class="card-hint">本片 {{stats.totalCount}} 颗 · {{stats.colorCount}} 色</text>
+        </view>
+        <view class="stat-summary">
+            <view class="stat-item">
+                <text class="stat-num accent">{{plateInfo.totalCount}}</text>
+                <text class="stat-label">本片豆数</text>
+            </view>
+            <view class="stat-item">
+                <text class="stat-num">{{plateInfo.width}}×{{plateInfo.height}}</text>
+                <text class="stat-label">网格规格</text>
+            </view>
+            <view class="stat-item">
+                <text class="stat-num mint">{{beadSizeMm}}mm</text>
+                <text class="stat-label">拼豆尺寸</text>
+            </view>
+        </view>
+
+        <view class="bead-list" wx:if="{{stats.counts.length > 0}}">
+            <view class="bead-row" wx:for="{{stats.counts}}" wx:key="code">
+                <view class="swatch" style="background: {{item.hex}};"></view>
+                <view class="bead-mid">
+                    <text class="bead-code">{{item.code}}</text>
+                    <text class="bead-name">{{item.name}}</text>
+                </view>
+                <view class="bead-count">
+                    <text class="count-num">×{{item.count}}</text>
+                    <text class="count-pct">{{item.percent}}%</text>
+                </view>
+            </view>
+        </view>
+        <view class="no-bead" wx:else>本片暂无填色</view>
+    </view>
+
+    <!-- 操作 -->
+    <view class="btn-grid">
+        <button class="action-btn edit" bindtap="editWork">继续编辑</button>
+        <button class="action-btn share" bindtap="shareCurrent">分享图纸</button>
+        <button class="action-btn export" bindtap="exportCurrent">导出相册</button>
+        <button class="action-btn del" bindtap="deleteWork">删除作品</button>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <canvas type="2d" id="exportCanvas" class="hidden-canvas"></canvas>
+</view>
+
+<view class="page empty-page" wx:elif="{{notFound}}">
+    <text class="empty-text">作品不存在或已被删除</text>
+</view>

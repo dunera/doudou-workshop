@@ -1,0 +1,830 @@
+<!-- 拼豆图纸工作室：合并图片转图纸 + 手绘画布（对齐网页暗色风） -->
+<view class="app {{dockPos==='bottom'?'dock-bottom':''}} {{canvasFullscreen?'canvas-fullscreen':''}}">
+
+  <!-- 顶栏 -->
+  <view class="topbar" wx:if="{{!canvasFullscreen}}">
+    <view class="title-block">
+      <block wx:if="{{!editingTitle}}">
+        <text class="ttl">{{title}}</text>
+        <text class="edit-ico" bindtap="editTitle">✎</text>
+      </block>
+      <input wx:else class="ttl-input" value="{{titleDraft}}" bindinput="onTitleInput" bindblur="commitTitle" confirm-type="done" bindconfirm="commitTitle"/>
+    </view>
+    <view class="spacer"></view>
+    <view wx:if="{{dlStatus}}" class="dl-status"><text class="dl-dot"></text>正在下载：{{dlStatus}}</view>
+    <view class="top-actions">
+      <view class="tb-btn ver-btn" bindtap="toggleVersionPanel">{{currentVersion || '历史'}} ▾</view>
+      <view class="tb-btn" bindtap="saveWork">保存</view>
+      <view class="tb-btn primary" bindtap="openPoster">导出/分享</view>
+    </view>
+    <!-- 历史版本面板（点击“历史版本 ▾”展开） -->
+    <view wx:if="{{showVersionPanel}}" class="ver-mask" bindtap="closeVersionPanel"></view>
+    <view wx:if="{{showVersionPanel}}" class="ver-panel">
+      <view class="ver-head">
+        <text>历史版本（{{versions.length}}/10）</text>
+        <text class="ver-close" bindtap="closeVersionPanel">✕</text>
+      </view>
+      <scroll-view scroll-y class="ver-list">
+        <view wx:if="{{versions.length===0}}" class="ver-empty">暂无版本，点「保存版本」创建第一个</view>
+        <view wx:for="{{versions}}" wx:key="id" class="ver-item">
+          <view class="ver-row">
+            <text class="ver-name">{{item.name}}</text>
+            <text class="ver-diff">{{item.note}}</text>
+          </view>
+          <view class="ver-row">
+            <text class="ver-time">{{item.timeLabel}}</text>
+            <view class="ver-ops">
+              <view class="ver-op" data-id="{{item.id}}" bindtap="selectVersion">恢复</view>
+              <view class="ver-op del" data-id="{{item.id}}" bindtap="deleteVersion">删除</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 主体：dock + 舞台（整页原生滚动，底部操作条 fixed 固定） -->
+  <view class="main">
+      <!-- 舞台（预览 / 白底画布） -->
+      <view class="stage">
+        <view class="viewtabs" wx:if="{{!canvasFullscreen}}">
+          <view wx:if="{{srcImage && (!aiGenerated || origSrcImage)}}" class="vt {{viewTab==='source'?'on':''}}" data-tab="source" bindtap="setViewTab">原图</view>
+          <view wx:if="{{viewState==='result'}}" class="vt {{viewTab==='pixel'?'on':''}}" data-tab="pixel" bindtap="setViewTab">转换图</view>
+          <view wx:if="{{viewState==='result'}}" class="vt {{viewTab==='grid'?'on':''}}" data-tab="grid" bindtap="setViewTab">拼豆图纸</view>
+          <view class="modeseg">
+            <view class="ms-btn {{viewMode==='2d'?'on':''}}" data-mode="2d" bindtap="setViewMode">平面</view>
+            <view class="ms-btn {{viewMode==='3d'?'on':''}}" data-mode="3d" bindtap="setViewMode">3D</view>
+          </view>
+          <view wx:if="{{viewMode==='3d'}}" class="camseg">
+            <view class="cam-btn {{camTilt==='show'?'on':''}}" data-tilt="show" bindtap="setCamTilt">斜视</view>
+            <view class="cam-btn {{camTilt==='top'?'on':''}}" data-tilt="top" bindtap="setCamTilt">俯视</view>
+          </view>
+        </view>
+
+        <!-- 工具条：缩放 + 镜像/模拟烫豆/全屏。放在画布外面（流内），否则会被 canvas 原生层盖住看不见 -->
+        <view wx:if="{{viewState!=='empty' && !canvasFullscreen}}" class="stage-tools">
+          <view wx:if="{{viewTab==='grid'}}" class="canvas-tools">
+            <view class="ct-btn" bindtap="toggleMirror">⇄ 镜像</view>
+            <view class="ct-btn {{ironOn?'on':''}}" bindtap="toggleIron">模拟烫豆</view>
+            <view class="ct-btn {{rotate?'on':''}}" bindtap="rotateImage">⟳ 旋转{{rotate ? ' ' + rotate + '°' : ''}}</view>
+            <view wx:if="{{dockStage==='edit'}}" class="ct-btn {{canvasFullscreen?'on':''}}" bindtap="toggleCanvasFullscreen">⛶ 全屏</view>
+          </view>
+          <view wx:elif="{{mode==='image'}}" class="canvas-tools">
+            <view class="ct-btn {{rotate?'on':''}}" bindtap="rotateImage">⟳ 旋转{{rotate ? ' ' + rotate + '°' : ''}}</view>
+          </view>
+          <view class="zoomctl">
+            <block wx:if="{{viewTab==='grid' && !showGL}}">
+              <view class="zbtn" bindtap="zoomOut">−</view>
+              <view class="zbtn" bindtap="zoomIn">＋</view>
+              <view class="zbtn zfit {{atFit?'off':''}}" bindtap="resetView">恢复</view>
+              <view class="zpct">{{zoomPercent}}%</view>
+            </block>
+            <block wx:elif="{{viewTab==='grid'}}">
+              <view class="zbtn" bindtap="glZoomOut">−</view>
+              <view class="zbtn" bindtap="glZoomIn">＋</view>
+              <view class="zbtn zfit" bindtap="glResetView">恢复</view>
+              <view class="zpct">{{glZoomPercent}}%</view>
+            </block>
+            <block wx:elif="{{viewTab==='pixel'}}">
+              <view class="zbtn" bindtap="pixelZoomOut">−</view>
+              <view class="zbtn" bindtap="pixelZoomIn">＋</view>
+              <view class="zbtn zfit {{pixelAtFit?'off':''}}" bindtap="pixelResetView">恢复</view>
+              <view class="zpct">{{pixelZoomPercent}}%</view>
+            </block>
+            <block wx:else>
+              <view class="zbtn" bindtap="srcZoomOut">−</view>
+              <view class="zbtn" bindtap="srcZoomIn">＋</view>
+              <view class="zbtn zfit {{srcAtFit?'off':''}}" bindtap="srcResetView">恢复</view>
+              <view class="zpct">{{srcZoomPercent}}%</view>
+            </block>
+          </view>
+        </view>
+
+        <!-- 高亮状态条（点击取消高亮） -->
+        <view wx:if="{{activeCode && viewState==='result' && viewTab==='grid'}}" class="hl-status" bindtap="clearHighlight">
+          <view class="hl-dot" style="background:{{activeColorInfo.hex || currentColor.hex}}"></view>
+          <text class="hl-txt">正在高亮 {{activeCode}}{{activeColorInfo.name ? ' · ' + activeColorInfo.name : ''}}{{activeColorInfo.count ? '（' + activeColorInfo.count + ' 颗）' : ''}}</text>
+          <text class="hl-x">取消高亮 ✕</text>
+        </view>
+
+        <view class="canvas-wrap {{(dockCollapsed || canvasFullscreen)?'canvas-grow':''}}" id="canvasWrap">
+          <!-- 拼豆工具光标画在画布内部（canvas 是原生层，浮层会被挡住）-->
+          <!-- catch* 阻止在画布上拖动时触发页面滚动，保证绘图/缩放顺手 -->
+          <canvas type="2d" id="viewCanvas" wx:if="{{!showGL && !showVersionPanel && !posterOpen && !showTemplateLib && !aiPanelOpen && !showAllPalette && (viewState==='result' || srcImage)}}" class="view-canvas" style="width:100%;height:100%;left:0;top:0" catchtouchstart="onTouchStart" catchtouchmove="onTouchMove" catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+        <canvas type="webgl" id="glCanvas" wx:if="{{showGL && !showVersionPanel && !posterOpen && !aiPanelOpen && !showAllPalette}}" class="view-canvas gl-canvas" style="width:100%;height:100%" catchtouchstart="glTouchStart" catchtouchmove="glTouchMove" catchtouchend="glTouchEnd" catchtouchcancel="glTouchEnd"></canvas>
+          <!-- 模拟烫豆直接使用 #viewCanvas 的 Canvas2D 绘制，避免真机上 type="webgl" 透明叠加层出现黑屏 -->
+          <!-- 空态：还没有图纸 -->
+          <!-- 覆盖层打开时的替身：画布快照（普通 view，不受 canvas 原生层影响） -->
+          <image wx:if="{{overlaySnap}}" class="ov-snap" src="{{overlaySnap}}" mode="aspectFit"></image>
+          <view wx:if="{{viewState==='empty'}}" class="empty-stage">
+            <!-- 空态视觉：一颗带孔的大豆 + 三颗糖果小豆（纯 CSS，不用 emoji 素材） -->
+            <view class="es-beads">
+              <view class="eb eb-a"></view>
+              <view class="eb eb-b"></view>
+              <view class="eb eb-c"></view>
+              <view class="eb-main"></view>
+            </view>
+            <text class="es-t">还没有图纸</text>
+            <text class="es-s">{{mode==='image'?'用 AI 创意生图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用 AI 生成初版直接开画'}}</text>
+
+            <!-- 突出展示：AI 拼豆生图主卡片 -->
+            <view class="es-ai-hero" bindtap="openAiPanel">
+              <view class="eah-top">
+                <view class="eah-title-row">
+                  <text class="eah-title">✨ AI 拼豆生图</text>
+                  <text class="eah-tag">混元 3.5</text>
+                </view>
+                <view class="eah-quota">剩余 {{quotaRemaining}} 次 ›</view>
+              </view>
+              <text class="eah-desc">上传照片或输入灵感，AI 直出可编辑拼豆图纸</text>
+              <view class="eah-actions">
+                <view class="eah-btn primary" data-mode="image" catchtap="openAiPanel">🪄 照片转拼豆风</view>
+                <view class="eah-btn mint" data-mode="text" catchtap="openAiPanel">✨ 文生图创作</view>
+              </view>
+            </view>
+
+            <view class="es-divider"><text>或从本地 / 模板开始</text></view>
+
+            <view class="es-row">
+              <view class="es-btn primary" data-src="album" bindtap="chooseImage">🖼 相册</view>
+              <view class="es-btn" data-src="camera" bindtap="chooseImage">📸 拍照</view>
+              <view class="es-btn" bindtap="openTemplateLib">📑 模板库</view>
+            </view>
+          </view>
+          <block wx:if="{{!showGL}}">
+          <view wx:if="{{hasSelection}}" class="selpop">
+            <view class="seln">已选 {{selectionCount}}</view>
+            <view class="selbtn" bindtap="fillSelection">填充</view>
+            <view class="selbtn" bindtap="clearSelection">取消</view>
+          </view>
+          <view wx:if="{{readout}}" class="readout" style="left:{{readout.left}}px;top:{{readout.top}}px">
+            <view class="ro-code">{{readout.code}} {{readout.name}} · ({{readout.col}},{{readout.row}})</view>
+            <view wx:if="{{dockStage==='codes'}}" class="ro-hint">双击进入编辑</view>
+          </view>
+          </block>
+          <view wx:if="{{showGL}}" class="gl-hint">双指缩放旋转 · 顶部可切俯视</view>
+          <view wx:if="{{canvasFullscreen}}" class="fs-exit" bindtap="toggleCanvasFullscreen">退出全屏</view>
+        </view>
+
+        <view wx:if="{{ironOn}}" class="ironbar">
+          <view class="ib-row">
+            <view class="ib-play" bindtap="ironPlay">
+              <view wx:if="{{ironPlaying}}" class="ico-pause"></view>
+              <view wx:elif="{{ironMelt>=1}}" class="ico-replay">↺</view>
+              <view wx:else class="ico-play"></view>
+            </view>
+            <text class="ib-label">烫法</text>
+            <view class="ib-styles">
+              <view class="ib-st {{ironStyle==='plain'?'on':''}}" data-style="plain" bindtap="setIronStyle">无孔</view>
+              <view class="ib-st {{ironStyle==='towel'?'on':''}}" data-style="towel" bindtap="setIronStyle">毛巾</view>
+              <view class="ib-st {{ironStyle==='bath'?'on':''}}" data-style="bath" bindtap="setIronStyle">澡巾</view>
+              <view class="ib-st {{ironStyle==='fine'?'on':''}}" data-style="fine" bindtap="setIronStyle">细闪</view>
+              <view class="ib-st {{ironStyle==='coarse'?'on':''}}" data-style="coarse" bindtap="setIronStyle">粗闪</view>
+              <view class="ib-st {{ironStyle==='sep'?'on':''}}" data-style="sep" bindtap="setIronStyle">分隔线</view>
+            </view>
+          </view>
+          <view class="ib-row">
+            <text class="ib-label">进度</text>
+            <slider class="ib-slider" min="0" max="1000" value="{{ironMelt*1000}}" bindchanging="onIronMelt" activeColor="#E8A15C" backgroundColor="#2A3B4D" block-size="18"/>
+          </view>
+        </view>
+      </view>
+
+      <!-- 设置面板（原 dock 内容） -->
+      <view class="dock-panel" wx:if="{{!dockCollapsed && !canvasFullscreen}}">
+        <view class="panel-body">
+          <!-- 一站：规格调整 -->
+          <view wx:if="{{dockStage==='plan'}}">
+            <!-- AI 拼豆风格转换入口（结合当前照片/文生图） -->
+            <view class="plan-ai-card" data-mode="{{srcImage ? 'image' : 'text'}}" bindtap="openAiPanel">
+              <view class="pac-left">
+                <image wx:if="{{srcImage}}" class="pac-thumb" src="{{srcImage}}" mode="aspectFill"/>
+                <view wx:else class="pac-badge">AI 拼豆</view>
+                <view class="pac-info">
+                  <text class="pac-title">{{srcImage ? 'AI 转拼豆图纸初版风格' : 'AI 文生图 · 生成拼豆初版'}}</text>
+                  <text class="pac-desc">{{srcImage ? '把当前照片转成像素/Q版拼豆初版，出图更清晰' : '输入描述或选风格，一键生成拼豆像素初版图'}}</text>
+                </view>
+              </view>
+              <text class="pac-go">去转换 ›</text>
+            </view>
+
+            <view class="plan-accordion static"><text>拼豆板尺寸 · {{gridW}}×{{gridH}}</text></view>
+            <view>
+            <view class="size-grid">
+              <view wx:for="{{sizePresets}}" wx:key="label" class="size-card {{gridW===item.w&&gridH===item.h?'active':''}}" data-w="{{item.w}}" data-h="{{item.h}}" bindtap="selectSize">
+                <view wx:if="{{item.recommend}}" class="sz-badge">推荐</view>
+                <image wx:if="{{item.thumb}}" class="sz-thumb" src="{{item.thumb}}" mode="aspectFit"></image>
+                <view wx:else class="sz-thumb sz-empty"></view>
+                <view class="n">{{item.label}}</view>
+                <view wx:if="{{item.beads}}" class="sz-meta">{{item.beads}}颗</view>
+                <view wx:if="{{item.cw}}" class="sz-meta">图像 {{item.cw}}×{{item.ch}}</view>
+              </view>
+            </view>
+            <view class="custom-row {{customBad?'bad':''}}">
+              <view class="custom-field">
+                <input class="custom-input" type="number" value="{{customN}}" bindinput="onCustomInput" bindconfirm="applyCustom" placeholder="15–208"/>
+                <text class="custom-echo {{customValid?'on':''}}">{{customEcho}}</text>
+              </view>
+              <view class="custom-btn" bindtap="applyCustom">应用尺寸</view>
+            </view>
+            <view class="custom-hint {{customBad?'bad':''}}">{{customBad ? '边长须是 15–208 之间的整数' : '边长 15–208 格 · 图案按比例缩放至边长的 80%–100%'}}</view>
+            </view>
+
+            <!-- 网页版规格调整站只有「拼豆板尺寸 / 是否人物或角色（模板重做）/ 颜色数量 / 色号规格」，
+                 没有「图像增强（轮廓增强）」和「大小豆」→ 这里一并去掉，保持与网页一致 -->
+
+            <view class="plan-accordion" data-section="budget" bindtap="togglePlanSection">
+              <text>颜色数量</text>
+              <view class="budget-input" catchtap="noopTap">
+                <input class="bi-in" type="number" value="{{budget}}" bindblur="applyBudgetInput" bindconfirm="applyBudgetInput" bindtap="noopTap"/>
+                <text class="bi-u">色</text>
+              </view>
+              <text class="r">实际 {{stats.colorCount}} 色</text>
+              <text>{{activePlanSection==='budget'?'收起':'展开'}}</text>
+            </view>
+            <view wx:if="{{activePlanSection==='budget'}}" class="budget-box">
+              <view class="budget-slider">
+                <slider min="3" max="30" step="1" value="{{budget}}" bindchanging="setBudget" bindchange="setBudgetFinal" activeColor="#FF6B7E" backgroundColor="#E5DEC9" block-size="20" block-color="#FF6B7E"/>
+                <view class="budget-scale">
+                  <view class="bs-tick {{budget===item.step?'on':''}}" wx:for="{{budgetLevels}}" wx:key="step" data-step="{{item.step}}" bindtap="setBudgetLevel">
+                    <text class="bs-v">{{item.step}}色</text>
+                    <text wx:if="{{item.colors > 0}}" class="bs-a">{{item.colors}}色</text>
+                  </view>
+                </view>
+              </view>
+              <view class="budget-hint-row">
+                <text class="budget-range">范围 3–30 色</text>
+                <text class="budget-hint">实际 {{stats.colorCount}} 色 · {{stats.totalCount}} 颗</text>
+              </view>
+            </view>
+
+            <view class="plan-accordion" data-section="palette" bindtap="togglePlanSection">
+              <text>色号规格</text>
+              <text class="plan-cur-pill">{{paletteOptions[paletteIndex] ? (paletteOptions[paletteIndex].name + ' · ' + paletteOptions[paletteIndex].count + '色') : paletteId}}</text>
+              <text>{{activePlanSection==='palette'?'收起':'展开'}}</text>
+            </view>
+            <view wx:if="{{activePlanSection==='palette'}}">
+            <view class="spec-groups">
+              <view wx:for="{{paletteGroups}}" wx:key="group" class="spec-group">
+                <view class="sg-title">{{item.group}}</view>
+                <view class="spec-grid">
+                  <view wx:for="{{item.items}}" wx:for-item="p" wx:key="id" class="spec-card {{paletteIndex===p.idx?'active':''}}" data-idx="{{p.idx}}" bindtap="selectPaletteCard">
+                    <view class="sc-count">{{p.isTier ? p.big : p.small}}</view>
+                    <view class="sc-sub">{{p.sub}}</view>
+                  </view>
+                </view>
+              </view>
+            </view>
+            <view class="pal-note">{{paletteNote}}</view>
+            </view>
+          </view>
+
+          <!-- 二站：图纸编辑 -->
+          <view wx:if="{{dockStage==='edit'}}">
+            <view class="tool-head-row">
+              <view class="panel-label compact">工具 <text class="r">{{toolHint}}</text></view>
+              <view class="edit-actions-inline">
+                <view class="ea-pill" bindtap="undo"><image class="ea-ic" src="{{icons.undo}}" mode="aspectFit"/><text>撤销</text></view>
+                <view class="ea-pill" bindtap="redo"><image class="ea-ic" src="{{icons.redo}}" mode="aspectFit"/><text>重做</text></view>
+              </view>
+            </view>
+            <view class="tool-row">
+              <view class="tool {{tool==='pen'?'on':''}}" data-tool="pen" bindtap="selectTool">
+                <image class="tool-ic" src="{{icons.pen}}" mode="aspectFit"/><text class="tool-t">画笔</text>
+              </view>
+              <view class="tool {{tool==='fill'?'on':''}}" data-tool="fill" bindtap="selectTool">
+                <image class="tool-ic" src="{{icons.fill}}" mode="aspectFit"/><text class="tool-t">填充</text>
+              </view>
+              <view class="tool {{tool==='eraser'?'on':''}}" bindtap="selectEraser">
+                <image class="tool-ic" src="{{icons.eraser}}" mode="aspectFit"/><text class="tool-t">橡皮</text>
+              </view>
+              <view class="tool {{tool==='eyedropper'?'on':''}}" data-tool="eyedropper" bindtap="selectTool">
+                <image class="tool-ic" src="{{icons.eyedropper}}" mode="aspectFit"/><text class="tool-t">取色</text>
+              </view>
+              <view class="tool {{tool==='lasso'?'on':''}}" data-tool="lasso" bindtap="selectTool">
+                <image class="tool-ic" src="{{icons.lasso}}" mode="aspectFit"/><text class="tool-t">套索</text>
+              </view>
+            </view>
+            <view wx:if="{{tool==='lasso'}}" class="lasso-sub">
+              <view class="ls-pill {{lassoMode==='draw'?'on':''}}" data-m="draw" bindtap="setLassoMode">圈选全部</view>
+              <view class="ls-pill {{lassoMode==='color'?'on':''}}" data-m="color" bindtap="setLassoMode">
+                <view class="ls-dot" style="background:{{currentColor.hex}}"></view>
+                <text>按色圈选（{{currentColor.code}}）</text>
+              </view>
+            </view>
+            <view wx:if="{{hasSelection}}" class="sel-bar">
+              <text class="sel-info">已选 {{selectionCount}} 格（拖动可移动）</text>
+              <view class="sel-btn" bindtap="fillSelection">填充</view>
+              <view class="sel-btn rm" bindtap="eraseSelection">擦除</view>
+              <view class="sel-btn" bindtap="clearSelection">取消</view>
+            </view>
+
+            <!-- 当前颜色（圆形拼豆色块 + 色号·名称 + 选色号胶囊） -->
+            <view class="panel-label">当前颜色 <text class="r">点右侧换色</text></view>
+            <view class="cur-color" bindtap="toggleAllPalette">
+              <view class="sw" style="background:{{currentColor.hex}}"></view>
+              <view class="cd-info">
+                <text class="cd">{{currentColor.code}} · {{currentColor.name}}</text>
+                <text class="cd-hex">{{currentColor.hex}}</text>
+              </view>
+              <view class="cd-go" id="cdGoBtn">选色号 ›</view>
+            </view>
+
+            <!-- 在用颜色（色块 + 占比 + 颗数 + 空白清除项） -->
+            <view class="panel-label">颜色 <text class="r">在用 {{stats.colorCount}} 色 · {{stats.totalCount}} 颗</text><text class="more" bindtap="toggleAllPalette">全部色号 ›</text></view>
+            <view class="color-grid" wx:if="{{usedColors.length>0}}">
+              <view wx:for="{{usedColors}}" wx:key="code" class="cc {{currentColor.code===item.code && tool!=='eraser'?'sel':''}}" data-code="{{item.code}}" data-hex="{{item.hex}}" data-name="{{item.name}}" bindtap="selectColor">
+                <view class="cc-sw" style="background:{{item.hex}}"></view>
+                <view class="cc-info">
+                  <view class="cc-top">
+                    <text class="cc-kd">{{item.code}}</text>
+                    <text wx:if="{{item.name}}" class="cc-nm">{{item.name}}</text>
+                  </view>
+                  <text class="cc-sub">{{item.count}}颗 · {{item.percent}}%</text>
+                  <view class="cc-bar"><view class="cc-bar-fill" style="width:{{item.percent}}%;background:{{item.hex}}"></view></view>
+                </view>
+              </view>
+              <!-- 空白项：切到橡皮清除格子 -->
+              <view class="cc blank {{tool==='eraser'?'sel':''}}" bindtap="selectEraser">
+                <view class="cc-blank-ic">✕</view>
+                <text class="cc-blank-t">清除格</text>
+              </view>
+            </view>
+            <view class="color-empty" wx:elif="{{mode==='blank'}}">还没有用色，点上面的「选色号」选一个颜色就能开画</view>
+
+            <!-- 孤立像素清理卡（支持逐项定位 / 单颗移除 / 恢复） -->
+            <view class="island-wrap">
+              <view class="island-card">
+                <view class="island-info">
+                  <text class="island-title">孤立像素 · {{islandCount ? islandCount + ' 个待处理' : '无'}}</text>
+                  <text class="island-tip">四邻域无相邻豆的零散单颗豆，可逐项定位或一键清理</text>
+                </view>
+                <view class="island-btn {{islandCount?'':'disabled'}}" bindtap="removeIslands">一键移除</view>
+              </view>
+              <view wx:if="{{islandList.length}}" class="island-list">
+                <view wx:for="{{islandList}}" wx:key="key" class="island-row {{highlightIsland && highlightIsland.x===item.x && highlightIsland.y===item.y ? 'on' : ''}}">
+                  <view class="is-sw" style="background:{{item.hex}}"></view>
+                  <text class="is-meta">{{item.code}} · ({{item.col}},{{item.row}})</text>
+                  <view class="is-act" data-x="{{item.x}}" data-y="{{item.y}}" data-code="{{item.code}}" bindtap="locateIsland">定位</view>
+                  <view class="is-act rm" data-x="{{item.x}}" data-y="{{item.y}}" bindtap="removeOneIsland">移除</view>
+                </view>
+              </view>
+              <view wx:if="{{removedIslands.length}}" class="island-rest">
+                <view class="is-rest-head">
+                  <text class="is-rest-t">已移除可恢复（{{removedIslands.length}}）</text>
+                  <text class="is-rest-all" bindtap="restoreAllIslands">全部恢复</text>
+                </view>
+                <view class="island-list">
+                  <view wx:for="{{removedIslands}}" wx:key="key" class="island-row muted">
+                    <view class="is-sw" style="background:{{item.hex}}"></view>
+                    <text class="is-meta">{{item.code}} · ({{item.col}},{{item.row}})</text>
+                    <view class="is-act ok" data-x="{{item.x}}" data-y="{{item.y}}" bindtap="restoreOneIsland">恢复</view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 三站：辅助拼豆 -->
+          <view wx:if="{{dockStage==='codes'}}">
+            <view class="panel-label">拼豆进度记录表</view>
+            <view class="prog-top"><text class="pct">{{progressPct}}%</text><text class="ptxt">已拼 {{placedBeads}}/{{stats.totalCount}} 粒 · 打卡 {{tickedCount}}/{{stats.colorCount}} 色</text></view>
+            <view class="prog-bar"><view class="fill" style="width:{{progressPct}}%"></view></view>
+            <view class="seg2">
+              <view class="seg2-btn {{progView==='usage'?'on':''}}" data-v="usage" bindtap="setProgView">用量</view>
+              <view class="seg2-btn {{progView==='code'?'on':''}}" data-v="code" bindtap="setProgView">色号</view>
+            </view>
+            <view class="crow-tip"><text>1、点颜色高亮对照下豆；2、下豆完成后点方框打勾更新进度；3、双击画布可进入编辑。</text></view>
+            <view class="crow-all">
+              <text>全选</text>
+              <view class="tick {{progressPct===100&&stats.colorCount?'on':''}}" bindtap="tickAll">✓</view>
+              <text class="clr" bindtap="clearProgress">清空</text>
+            </view>
+            <view class="color-list">
+              <view wx:for="{{progCounts}}" wx:key="code" class="crow {{activeCode===item.code?'hl':''}}" data-code="{{item.code}}" bindtap="highlightCode">
+                <view class="sw" style="background:{{item.hex}}"></view>
+                <view class="crow-mid"><text class="ck">{{item.code}}</text><text class="cn">{{item.name}}</text><text class="cc2">×{{item.count}}</text></view>
+                <view class="tick {{ticked[item.code]?'on':''}}" data-code="{{item.code}}" catchtap="toggleTick">{{ticked[item.code]?'✓':''}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+
+      <!-- 收起后 · 第一步「规格调整」：快捷画布尺寸 + 颜色数量 / 色号规格入口 -->
+      <view wx:if="{{viewState!=='empty' && dockCollapsed && dockStage==='plan'}}" class="dock-slim dock-slim-plan">
+        <view class="sp-row1">
+          <text class="sp-lbl">画布</text>
+          <scroll-view class="sp-scroll" scroll-x enable-flex>
+            <view class="sp-chips">
+              <view wx:for="{{sizePresets}}" wx:key="label" class="sp-chip {{gridW===item.w && gridH===item.h?'on':''}}" data-w="{{item.w}}" data-h="{{item.h}}" bindtap="selectSize">{{item.label}}</view>
+              <view class="sp-chip custom" data-section="size" bindtap="openPlanSection">自定义 {{gridW!==36&&gridW!==52&&gridW!==78&&gridW!==104&&gridW!==156 ? gridW+'×'+gridH : '…'}}</view>
+            </view>
+          </scroll-view>
+        </view>
+        <view class="sp-row2">
+          <view class="sp-pill" data-section="budget" bindtap="openPlanSection">
+            <text class="sp-pk">颜色数量</text>
+            <text class="sp-pv">{{budget}}色 · 实际{{stats.colorCount}}色</text>
+            <text class="sp-pa">▾</text>
+          </view>
+          <view class="sp-pill" data-section="palette" bindtap="openPlanSection">
+            <text class="sp-pk">色号规格</text>
+            <text class="sp-pv">{{paletteOptions[paletteIndex] ? paletteOptions[paletteIndex].name : paletteId}}</text>
+            <text class="sp-pa">▾</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 收起后 / 全屏时 · 图纸编辑步骤：精简编辑工具条（画笔/橡皮/填充/取色/套索 + 当前色 + 撤销重做 + 移除孤立像素） -->
+      <view wx:if="{{viewState!=='empty' && (dockCollapsed || canvasFullscreen) && dockStage==='edit'}}" class="dock-slim">
+        <view class="sl-tools">
+          <view class="sl-tool {{tool==='pen'?'on':''}}" data-tool="pen" bindtap="selectTool"><image class="sl-ic" src="{{icons.pen}}" mode="aspectFit"/><text class="sl-t">画笔</text></view>
+          <view class="sl-tool {{tool==='fill'?'on':''}}" data-tool="fill" bindtap="selectTool"><image class="sl-ic" src="{{icons.fill}}" mode="aspectFit"/><text class="sl-t">填充</text></view>
+          <view class="sl-tool {{tool==='eraser'?'on':''}}" bindtap="selectEraser"><image class="sl-ic" src="{{icons.eraser}}" mode="aspectFit"/><text class="sl-t">橡皮</text></view>
+          <view class="sl-tool {{tool==='eyedropper'?'on':''}}" data-tool="eyedropper" bindtap="selectTool"><image class="sl-ic" src="{{icons.eyedropper}}" mode="aspectFit"/><text class="sl-t">取色</text></view>
+          <view class="sl-tool {{tool==='lasso'?'on':''}}" data-tool="lasso" bindtap="selectTool"><image class="sl-ic" src="{{icons.lasso}}" mode="aspectFit"/><text class="sl-t">套索</text></view>
+        </view>
+        <view class="sl-color-button" bindtap="openPaletteFromSlim"><view class="sl-color" style="background:{{currentColor.hex}}"></view><text class="sl-t">颜色</text></view>
+        <view class="sl-act" bindtap="undo"><image class="sl-ic" src="{{icons.undo}}" mode="aspectFit"/><text class="sl-t">撤销</text></view>
+        <view class="sl-act" bindtap="redo"><image class="sl-ic" src="{{icons.redo}}" mode="aspectFit"/><text class="sl-t">重做</text></view>
+        <view class="sl-island {{islandCount?'':'disabled'}}" bindtap="removeIslands">
+          <text class="sl-is-t">去孤点</text>
+          <text wx:if="{{islandCount > 0}}" class="sl-is-n">{{islandCount}}</text>
+        </view>
+      </view>
+
+      <!-- 收起后 · 辅助拼豆步骤：两行紧凑信息条（进度/粒数/色数/排序/全选清空 + 横向色号打卡或空态引导） -->
+      <view wx:if="{{viewState!=='empty' && dockCollapsed && dockStage==='codes'}}" class="dock-slim dock-slim-codes">
+        <view class="sc-top">
+          <view class="sc-prog" bindtap="toggleDockCollapse">
+            <text class="sc-pct">{{progressPct}}%</text>
+            <view class="sc-pbar"><view class="sc-pfill" style="width:{{progressPct}}%"></view></view>
+          </view>
+          <text class="sc-stat">已拼 {{placedBeads}}/{{stats.totalCount}} 粒 · {{tickedCount}}/{{stats.colorCount}} 色</text>
+          <view class="sc-ops">
+            <view class="sc-sort">
+              <text class="sc-sbtn {{progView==='usage'?'on':''}}" data-v="usage" bindtap="setProgView">用量</text>
+              <text class="sc-sbtn {{progView==='code'?'on':''}}" data-v="code" bindtap="setProgView">色号</text>
+            </view>
+            <view class="sc-op {{progressPct===100&&stats.colorCount?'on':''}}" bindtap="tickAll">全选</view>
+            <view class="sc-op" bindtap="clearProgress">清空</view>
+          </view>
+        </view>
+        <scroll-view wx:if="{{progCounts.length}}" class="sc-scroll" scroll-x enable-flex>
+          <view class="sc-chips">
+            <view wx:for="{{progCounts}}" wx:key="code" class="sc-chip {{ticked[item.code]?'done':''}} {{activeCode===item.code?'hl':''}}" data-code="{{item.code}}" bindtap="highlightCode">
+              <view class="sc-dot" style="background:{{item.hex}}"></view>
+              <text class="sc-code">{{item.code}}</text>
+              <text wx:if="{{item.name}}" class="sc-name">{{item.name}}</text>
+              <text class="sc-cnt">×{{item.count}}</text>
+              <text class="sc-chk-btn {{ticked[item.code]?'on':''}}" data-code="{{item.code}}" catchtap="toggleTick">{{ticked[item.code]?'✓':'○'}}</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view wx:else class="sc-empty" data-st="edit" bindtap="setDockStage">
+          <text>暂无拼豆色号 · 双击画布或点击前往「图纸编辑」绘制 ›</text>
+        </view>
+      </view>
+
+    <!-- 底部固定操作条：1 规格调整 / 2 图纸编辑 / 3 辅助拼豆 + 收起/展开，始终可见（全屏编辑或空态时隐藏） -->
+    <view class="action-bar" wx:if="{{viewState!=='empty' && !canvasFullscreen}}">
+      <view class="flownav">
+        <view class="fn-btn {{dockStage==='plan'?'on':''}}" data-st="plan" bindtap="setDockStage"><b>1</b><span>规格调整</span></view>
+        <view class="fn-btn {{dockStage==='edit'?'on':''}}" data-st="edit" bindtap="setDockStage"><b>2</b><span>图纸编辑</span></view>
+        <view class="fn-btn {{dockStage==='codes'?'on':''}}" data-st="codes" bindtap="setDockStage"><b>3</b><span>辅助拼豆</span></view>
+      </view>
+      <view class="head-tools">
+        <view class="ht-collapse {{dockCollapsed ? 'is-collapsed' : ''}}" bindtap="toggleDockCollapse">{{dockCollapsed ? '展开 ▴' : '收起 ▾'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 海报导出抽屉（底部弹窗） -->
+  <view wx:if="{{posterOpen}}" class="ps-mask" bindtap="closePoster"></view>
+  <view class="ps {{posterOpen?'open':''}}" id="psDrawer">
+    <view class="ps-head">
+      <view class="ps-head-l">
+        <text class="ps-t">导出 / 分享图纸</text>
+        <text class="ps-sub">{{gridW}}×{{gridH}} · {{stats.totalBeads}}颗</text>
+      </view>
+      <view class="ps-x" bindtap="closePoster">✕</view>
+    </view>
+    <scroll-view scroll-y class="ps-body">
+      <!-- 海报预览：点击全屏放大，长按可直接保存 -->
+      <view class="ps-preview">
+        <image wx:if="{{posterPreview}}" class="ps-canvas" src="{{posterPreview}}" mode="aspectFit" show-menu-by-longpress="{{true}}" bindtap="previewPosterImage"></image>
+        <view wx:else class="ps-preview-tip">{{posterReady ? '预览生成失败，请调整选项后重试' : '预览生成中…'}}</view>
+        <view wx:if="{{posterPreview && posterRendering}}" class="ps-preview-busy">更新中…</view>
+        <view wx:if="{{posterPreview}}" class="ps-preview-hint">点击放大查看细节 · 长按可直接保存</view>
+      </view>
+
+      <!-- 卡片1：分享主图与显示项 -->
+      <view class="ps-card">
+        <view class="ps-card-t">主图内容</view>
+        <view class="ps-pills">
+          <view class="ps-pill {{posterMain==='board'?'on':''}}" data-v="board" bindtap="pickShareMain">图纸</view>
+          <view class="ps-pill {{posterMain==='iron'&&posterIronStyle==='plain'?'on':''}}" data-v="iron:plain" bindtap="pickShareMain">无孔烫</view>
+          <view class="ps-pill {{posterMain==='iron'&&posterIronStyle==='towel'?'on':''}}" data-v="iron:towel" bindtap="pickShareMain">毛巾烫</view>
+          <view class="ps-pill {{posterMain==='iron'&&posterIronStyle==='bath'?'on':''}}" data-v="iron:bath" bindtap="pickShareMain">澡巾烫</view>
+          <view class="ps-pill {{posterMain==='iron'&&posterIronStyle==='fine'?'on':''}}" data-v="iron:fine" bindtap="pickShareMain">细闪烫</view>
+          <view class="ps-pill {{posterMain==='iron'&&posterIronStyle==='coarse'?'on':''}}" data-v="iron:coarse" bindtap="pickShareMain">粗闪烫</view>
+          <view class="ps-pill {{posterMain==='iron'&&posterIronStyle==='sep'?'on':''}}" data-v="iron:sep" bindtap="pickShareMain">分隔线</view>
+        </view>
+        <view class="ps-row-sub">
+          <text class="ps-k">显示项</text>
+          <view class="ps-pair">
+            <view wx:if="{{posterMain!=='iron'}}" class="ps-sw {{posterPattern?'on':''}}" data-k="pattern" bindtap="togglePosterOpt"><text class="dot"></text>色号</view>
+            <view wx:if="{{posterMain!=='iron'}}" class="ps-sw {{posterGrid?'on':''}}" data-k="grid" bindtap="togglePosterOpt"><text class="dot"></text>网格</view>
+            <view class="ps-sw {{posterGlow?'on':''}}" data-k="glow" bindtap="togglePosterOpt"><text class="dot"></text>发光</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 卡片2：背景色与色号表 -->
+      <view class="ps-card">
+        <view class="ps-line"><text class="ps-k">背景色</text>
+          <view class="ps-bgs">
+            <view class="bg {{posterBg==='#0F1923'?'on':''}}" style="background:#0F1923" data-bg="#0F1923" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#0B1E3A'?'on':''}}" style="background:#0B1E3A" data-bg="#0B1E3A" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#2B3A4A'?'on':''}}" style="background:#2B3A4A" data-bg="#2B3A4A" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#1F1824'?'on':''}}" style="background:#1F1824" data-bg="#1F1824" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#DDE3E9'?'on':''}}" style="background:#DDE3E9" data-bg="#DDE3E9" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#ECE8E1'?'on':''}}" style="background:#ECE8E1" data-bg="#ECE8E1" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#FFFFFF'?'on':''}}" style="background:#FFFFFF" data-bg="#FFFFFF" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#FDF2F4'?'on':''}}" style="background:#FDF2F4" data-bg="#FDF2F4" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#E8F6F3'?'on':''}}" style="background:#E8F6F3" data-bg="#E8F6F3" bindtap="setPosterBg"></view>
+            <view class="bg {{posterBg==='#FFF7E6'?'on':''}}" style="background:#FFF7E6" data-bg="#FFF7E6" bindtap="setPosterBg"></view>
+          </view>
+        </view>
+        <view class="ps-line ps-line-last"><text class="ps-k">色号表</text>
+          <view class="ps-pills ps-chippills">
+            <view class="ps-pill {{posterChipLevel===0?'on':''}}" data-lv="0" bindtap="pickPosterChipLevel">关闭</view>
+            <view class="ps-pill {{posterChipLevel===1?'on':''}}" data-lv="1" bindtap="pickPosterChipLevel">6/行</view>
+            <view class="ps-pill {{posterChipLevel===2?'on':''}}" data-lv="2" bindtap="pickPosterChipLevel">8/行</view>
+            <view class="ps-pill {{posterChipLevel===3?'on':''}}" data-lv="3" bindtap="pickPosterChipLevel">12/行</view>
+            <view class="ps-pill {{posterChipLevel===4?'on':''}}" data-lv="4" bindtap="pickPosterChipLevel">16/行</view>
+            <view class="ps-pill {{posterChipLevel===5?'on':''}}" data-lv="5" bindtap="pickPosterChipLevel">24/行</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 卡片3：底部附带小图（可多选） -->
+      <view class="ps-card">
+        <view class="ps-card-t">
+          <text>底部附带小图</text>
+          <text class="ps-card-tip">可多选</text>
+          <text wx:if="{{posterSource || posterThumbs.length}}" class="ps-card-clear" bindtap="clearPosterThumbs">清空</text>
+        </view>
+        <view class="ps-pills">
+          <view class="ps-sw {{posterSource?'on':''}}" data-k="source" bindtap="togglePosterOpt"><text class="dot"></text>原图</view>
+          <view wx:for="{{thumbMenuItems}}" wx:key="key" class="ps-pill {{item.on?'on':''}} {{item.dis?'dis':''}}" data-v="{{item.key}}" bindtap="toggleThumb">{{item.name}}</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部固定操作栏 -->
+    <view class="ps-actions">
+      <view class="ps-share" bindtap="posterShare">
+        <text class="ps-share-ico">💬</text>
+        <text class="ps-share-t">分享好友</text>
+      </view>
+      <view class="ps-dl" bindtap="posterExport">
+        <text class="dl-t">保存图片</text>
+        <picker class="fmt-picker" mode="selector" range="{{posterFmtOptions}}" value="{{posterFmtIndex}}" bindchange="onPosterFmtChange" catchtap="noopTap">
+          <view class="fmt"><text>{{posterFmt}}</text><text class="fmt-caret">▾</text></view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模板库抽屉 -->
+  <view wx:if="{{showTemplateLib}}" class="ps-mask" bindtap="closeTemplateLib"></view>
+  <view wx:if="{{showTemplateLib}}" class="tpl-drawer">
+    <view class="ps-head">
+      <text class="ps-t">模板库</text>
+      <text class="ps-x" bindtap="closeTemplateLib">✕</text>
+    </view>
+    <scroll-view class="tpl-body" scroll-y="true">
+      <view class="tpl-cats">
+        <view wx:for="{{templateCats}}" wx:key="id" class="tpl-cat {{templateCat===item.id?'on':''}}" data-cat="{{item.id}}" bindtap="setTemplateCat">{{item.name}}</view>
+      </view>
+      <view class="tpl-grid">
+        <view wx:for="{{templateItems}}" wx:key="id" class="tpl-card" data-id="{{item.id}}" bindtap="useTemplate">
+          <!-- 预览用 <image>（PNG 素材 ✓）：canvas 是原生层 ✗，会闪烁 ✗ 且离开页面后残留浮在别处 ✗ -->
+          <image class="tpl-pv" src="{{item.pv}}" mode="aspectFit" lazy-load="true"/>
+          <view class="tpl-name">{{item.name}}</view>
+        </view>
+      </view>
+      <view wx:if="{{templateItems.length===0}}" class="tpl-empty">该分类暂无模板</view>
+    </scroll-view>
+  </view>
+
+  <!-- 离屏画布 -->
+  <canvas type="2d" id="sampleCanvas" class="offscreen"></canvas>
+  <canvas type="2d" id="posterCanvas" class="offscreen"></canvas>
+
+  <!-- 后台 AI 生图进度 / 完成待预览浮标（收起弹窗后不阻塞画布操作） -->
+  <view wx:if="{{aiLoading && !aiPanelOpen}}" class="ai-bg-pill" bindtap="openAiPanel">
+    <view class="ai-bg-dot pulse"></view>
+    <text>{{aiStageText || 'AI 后台绘图中'}} · {{aiElapsed}}s</text>
+    <text class="ai-bg-go">查看 ›</text>
+  </view>
+  <view wx:elif="{{aiReadyNotice && !aiPanelOpen && aiResult}}" class="ai-bg-pill ready" bindtap="openAiResultPreview">
+    <view class="ai-bg-dot ready"></view>
+    <text>AI 底图已生成 · 点击预览结果</text>
+    <text class="ai-bg-go">去预览 ›</text>
+  </view>
+
+  <!-- AI 生图面板（混元 hy-image-v3.5-preview · 文生图 / 图生图） -->
+  <view class="ai-mask" wx:if="{{aiPanelOpen}}" bindtap="closeAiPanel">
+    <view class="ai-panel" catchtap="noop">
+      <view class="ai-grab"></view>
+      <view class="ai-head">
+        <view class="ai-title-wrap">
+          <text class="ai-title">AI 拼豆生图</text>
+          <text class="ai-model-tag">混元 3.5</text>
+        </view>
+        <view class="ai-head-right">
+          <button class="ai-quota-pill" open-type="share" data-quota="1">
+            <text class="ai-q-num">{{quotaRemaining}}</text>
+            <text>次 · {{quotaRemaining > 0 ? '分享' : '+分享'}}</text>
+          </button>
+          <text class="ai-close" bindtap="closeAiPanel">✕</text>
+        </view>
+      </view>
+
+      <!-- 有生成结果时，提供「创作设置 / 生成结果」快速切换 -->
+      <view wx:if="{{aiResult}}" class="ai-view-tabs">
+        <view class="ai-vtab {{aiView==='form'?'on':''}}" data-v="form" bindtap="setAiView">创作设置</view>
+        <view class="ai-vtab {{aiView==='result'?'on':''}}" data-v="result" bindtap="setAiView">生成结果预览 ✓</view>
+      </view>
+
+      <!-- 视图 1：创作设置 -->
+      <block wx:if="{{aiView==='form'}}">
+        <scroll-view scroll-y class="ai-body">
+        <view class="ai-modes">
+          <view class="ai-mode {{aiMode==='image'?'on':''}}" data-m="image" bindtap="setAiMode">图生图 · 照片转初版</view>
+          <view class="ai-mode {{aiMode==='text'?'on':''}}" data-m="text" bindtap="setAiMode">文生图 · 灵感创作</view>
+        </view>
+
+        <!-- 图生图参考图区 -->
+        <view wx:if="{{aiMode==='image'}}" class="ai-ref-card">
+          <view class="ai-ref-thumb-wrap" bindtap="aiChooseRef">
+            <image wx:if="{{aiRefImage}}" class="ai-ref-img" src="{{aiRefImage}}" mode="aspectFill"/>
+            <view wx:else class="ai-ref-empty">+</view>
+          </view>
+          <view class="ai-ref-info">
+            <text class="ai-ref-tip">{{aiUploadingRef ? '参考图处理中…' : (aiRefTempURL ? '参考图已就绪，将按所选风格转拼豆初版' : '上传照片，AI 自动简化色块生成拼豆初版')}}</text>
+            <view class="ai-ref-btns">
+              <view class="ai-ref-pick" bindtap="aiChooseRef">{{aiRefImage ? '更换照片' : '+ 选择照片'}}</view>
+              <view wx:if="{{srcImage}}" class="ai-ref-pick ghost" bindtap="aiUseCurrentSrc">用画布原图</view>
+              <view wx:if="{{aiRefImage}}" class="ai-ref-pick dim" bindtap="clearAiRef">清除</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 转换风格选择（全览网格 + 2×2 糖果色块预览） -->
+        <view class="ai-sec-head">
+          <text class="ai-sec-title">转换风格</text>
+          <text class="ai-sec-sub">已自动适配拼豆色块与背景</text>
+        </view>
+        <view class="ai-styles-grid">
+          <view wx:for="{{aiStyles}}" wx:key="id" class="ai-style-card {{aiStyleId===item.id?'on':''}}" data-id="{{item.id}}" bindtap="selectAiStyle">
+            <view class="ai-st-top">
+              <view class="ai-swatch-grid">
+                <view wx:for="{{item.swatches}}" wx:for-item="sw" wx:key="*this" class="ai-sw-cell" style="background:{{sw}};"></view>
+              </view>
+              <text wx:if="{{item.tag}}" class="ai-st-tag">{{item.tag}}</text>
+            </view>
+            <text class="ai-st-name">{{item.name}}</text>
+            <text class="ai-st-desc">{{item.desc}}</text>
+          </view>
+        </view>
+
+        <!-- 提示词细节调整区 + 比例 -->
+        <view class="ai-sec-head">
+          <text class="ai-sec-title">细节描述</text>
+          <view class="ai-inline-ops">
+            <view class="ai-size-mini {{aiSize===item.v?'on':''}}" wx:for="{{aiSizes}}" wx:key="v" data-v="{{item.v}}" bindtap="setAiSize">{{item.label}}</view>
+            <text class="ai-reset-btn" bindtap="resetAiPrompt">重置</text>
+          </view>
+        </view>
+        <textarea class="ai-input" cursor-spacing="20" placeholder="已内置拼豆基准约束（纯白底/平涂色块/无渐变），此处只需输入主体与细节（如：戴蝴蝶结的小黑猫）…" value="{{aiPrompt}}" bindinput="onAiPromptInput" maxlength="1000"/>
+
+        <!-- 快捷主题（文生图） -->
+        <view wx:if="{{aiMode==='text'}}" class="ai-quick-row">
+          <text class="ai-quick-lbl">灵感：</text>
+          <view wx:for="{{aiQuickSubjects}}" wx:key="*this" class="ai-quick-chip" data-sub="{{item}}" bindtap="useAiQuickSubject">{{item}}</view>
+        </view>
+
+        <view class="ai-tip-box">
+          <text class="ai-tip-text">💡 生成后将先展示底图预览，确认满意再一键转为可编辑拼豆图纸。</text>
+        </view>
+        </scroll-view>
+
+        <view class="ai-footer">
+          <view wx:if="{{aiLoading}}" class="ai-wait-box">
+            <view class="ai-wait-top">
+              <view class="ai-wait-l"><view class="ai-bg-dot pulse"></view><text>{{aiStageText || 'AI 正在后台绘制…'}}</text></view>
+              <text class="ai-wait-t">{{aiElapsed}}s</text>
+            </view>
+            <view class="ai-wait-bar"><view class="ai-wait-fill" style="width:{{aiProgress}}%"></view></view>
+            <view class="ai-wait-acts">
+              <view class="ai-r-btn ghost" bindtap="closeAiPanel">收起先逛逛（后台继续生成）</view>
+            </view>
+          </view>
+          <view wx:else class="gen-btn ai-gen" bindtap="aiGenerate">✨ AI 生成拼豆底图并预览</view>
+        </view>
+      </block>
+
+      <!-- 视图 2：生成结果预览（支持图生图对照） -->
+      <block wx:if="{{aiView==='result' && aiResult}}">
+        <scroll-view scroll-y class="ai-body">
+          <view class="ai-result-card">
+            <view wx:if="{{aiMode==='image' && aiRefImage}}" class="ai-compare">
+              <view class="ai-cmp-col">
+                <text class="ai-cmp-lbl">参考原图</text>
+                <image class="ai-cmp-img" src="{{aiRefImage}}" mode="aspectFit"/>
+              </view>
+              <view class="ai-cmp-arrow">→</view>
+              <view class="ai-cmp-col">
+                <text class="ai-cmp-lbl mint">拼豆初版</text>
+                <image class="ai-cmp-img" src="{{aiResult.url}}" mode="aspectFit" show-menu-by-longpress="{{true}}"/>
+              </view>
+            </view>
+            <view wx:else>
+              <image class="ai-result-img" src="{{aiResult.url}}" mode="widthFix" show-menu-by-longpress="{{true}}"/>
+            </view>
+            <text class="ai-result-tip">长按图片可保存原图 · 下方一键转成可编辑拼豆图纸</text>
+          </view>
+        </scroll-view>
+
+        <view class="ai-footer">
+          <view class="ai-r-btn primary-cta" bindtap="aiToBeads">✓ 一键转为拼豆图纸</view>
+          <view class="ai-result-btns">
+            <view class="ai-r-btn ghost" bindtap="aiUseAsRef">设为参考图微调</view>
+            <view class="ai-r-btn dim" data-v="form" bindtap="setAiView">修改条件重绘</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 生图次数不足弹窗：使用原生 open-type="share" 直接调起微信分享页 -->
+      <view wx:if="{{showShareQuotaModal}}" class="sq-mask" bindtap="closeShareQuotaModal">
+        <view class="sq-box" catchtap="noopTap">
+          <text class="sq-title">生图次数不足</text>
+          <text class="sq-desc">分享好友助力，即可获得生图次数</text>
+          <view class="sq-actions">
+            <view class="sq-btn" bindtap="closeShareQuotaModal">取消</view>
+            <button class="sq-btn primary" open-type="share" data-quota="1">去分享</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选色号底部抽屉（全屏遮罩 + 底部弹出，不超出屏幕且更易搜索点选） -->
+  <view wx:if="{{showAllPalette}}" class="pal-mask" bindtap="toggleAllPalette">
+    <view class="pal-sheet" catchtap="noop">
+      <view class="pal-grab"></view>
+      <view class="pal-head">
+        <view class="pal-head-l">
+          <text class="pal-brand">{{paletteOptions[paletteIndex].name}}</text>
+          <text class="pal-sub">共 {{filteredPalette.length}} 色</text>
+        </view>
+        <view class="pal-cur-pill">
+          <view class="pal-cur-dot" style="background:{{currentColor.hex}}"></view>
+          <text class="pal-cur-txt">{{currentColor.code}} · {{currentColor.name}}</text>
+        </view>
+        <view class="pal-close" bindtap="toggleAllPalette">✕</view>
+      </view>
+      <view class="pal-toolbar">
+        <view class="pal-search-wrap">
+          <input class="pal-search" value="{{palSearch}}" placeholder="搜索色号 / 名称 / HEX" bindinput="searchPalette"/>
+          <view wx:if="{{palSearch}}" class="pal-search-clr" bindtap="clearPalSearch">✕</view>
+        </view>
+        <view class="pal-tabs">
+          <view class="pal-tab {{palFilter==='all'?'on':''}}" data-f="all" bindtap="setPalFilter">全部 {{paletteColors.length}}</view>
+          <view class="pal-tab {{palFilter==='used'?'on':''}}" data-f="used" bindtap="setPalFilter">在用 {{stats.colorCount}}</view>
+        </view>
+      </view>
+      <scroll-view scroll-y class="pal-scroll">
+        <view class="pal-grid" wx:if="{{filteredPalette.length>0}}">
+          <view wx:for="{{filteredPalette}}" wx:key="code"
+                class="pal-item {{currentColor.code===item.code?'sel':''}}"
+                data-code="{{item.code}}" data-hex="{{item.hex}}" data-name="{{item.name}}"
+                bindtap="selectColor">
+            <view class="pal-swatch" style="background:{{item.hex}}">
+              <text wx:if="{{item.used>0}}" class="pal-used-badge">{{item.used}}</text>
+              <text wx:if="{{currentColor.code===item.code}}" class="pal-check">✓</text>
+            </view>
+            <text class="pal-code">{{item.code}}</text>
+            <text class="pal-name">{{item.name}}</text>
+          </view>
+        </view>
+        <view wx:else class="pal-empty">没有找到匹配的色号</view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "quota",
+  "version": "1.0.0",
+  "description": "用户 AI 生图额度管理（分享解锁，每日上限）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.1"
+  }
+}

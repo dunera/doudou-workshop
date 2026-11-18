@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>拼豆计时器 · 豆豆工坊</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1220;color:#F5EFE4;font:14px/1.7 -apple-system,"PingFang SC",system-ui,sans-serif;padding:30px}
+h2{font-size:16px;color:#3ED9C0;margin:0 0 14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:17px;background:#FF6B7E;border-radius:99px}
+.phone{width:330px;border-radius:38px;background:#0f1523;padding:9px;box-shadow:0 22px 50px rgba(0,0,0,.5);margin:0 auto}
+.screen{border-radius:30px;overflow:hidden}
+.note{max-width:560px;color:#8FA0B5;font-size:12.5px;margin:16px auto 0}
+</style>
+<h2>拼豆计时器</h2>
+<div class=phone><div class=screen>
+<style>
+.page{box-sizing:border-box;min-height:100vh;padding:20px 14px 30px;background-color:#F8F3E9;
+  background-image:radial-gradient(circle,rgba(30,46,67,.06) 1px,transparent 1px);background-size:15px 15px;color:#1B2436}
+.title{font-size:24px;font-weight:800;letter-spacing:1px;color:#1B2436}
+.subtitle{margin-top:5px;font-size:13px;color:#6E7C90}
+.timer-card{position:relative;box-sizing:border-box;padding:26px 16px 22px;margin:14px 0 12px;background:#fff;
+  border:1px solid #EDE6D8;border-radius:30px;box-shadow:0 8px 22px rgba(27,36,54,.07);text-align:center;overflow:hidden}
+.timer-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:linear-gradient(90deg,#FF6B7E 0%,#FFC857 52%,#3ED9C0 100%)}
+.clock{font-size:48px;font-weight:800;color:#1B2436;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.clock.running{color:#E85165}
+.ctrl-row{display:flex;justify-content:center;margin-top:18px}
+.ctrl-btn{width:88px;margin:0 5px;font-size:15px;font-weight:600;border-radius:999px;line-height:1.5;border:0;padding:9px 0}
+.ctrl-btn.start,.ctrl-btn.pause{background:linear-gradient(180deg,#FF8496,#FF6B7E);color:#22101A;box-shadow:0 3px 9px rgba(255,107,126,.28)}
+.ctrl-btn.lap{background:#fff;color:#23B9A3;border:1px solid #3ED9C0}
+.ctrl-btn.reset{background:#fff;color:#6E7C90;border:1px solid #DCD3C2}
+.card{box-sizing:border-box;padding:16px;margin-bottom:12px;background:#fff;border:1px solid #EDE6D8;
+  border-radius:30px;box-shadow:0 8rpx 22rpx rgba(27,36,54,.07)}
+.card-title{margin-bottom:12px;font-size:16px;font-weight:700;color:#1B2436}
+.note-input{width:100%;box-sizing:border-box;min-height:60px;padding:10px;font-size:14px;color:#1B2436;
+  background:#FBF7EF;border:1px solid #EDE6D8;border-radius:20px}
+.save-btn{margin-bottom:12px;font-size:15px;font-weight:700;letter-spacing:1px;color:#22101A;
+  background:linear-gradient(180deg,#FF8496,#FF6B7E);border:0;border-radius:999px;width:100%;padding:12px 0;
+  box-shadow:0 3px 9px rgba(255,107,126,.28)}
+.empty-sub{font-size:13px;color:#A7B4C6;text-align:center;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.empty-beads{position:relative;width:46px;height:20px}
+.empty-beads .eb{position:absolute;border-radius:50%}
+.empty-beads .eb-a{width:15px;height:15px;left:0;top:3px;background:radial-gradient(circle at 34% 28%,#A6F2E6,#3ED9C0 62%,#23B9A3)}
+.empty-beads .eb-b{width:12px;height:12px;left:17px;top:0;background:radial-gradient(circle at 34% 28%,#FFE3AC,#FFC857 62%,#D9A020)}
+.empty-beads .eb-c{width:10px;height:10px;left:31px;top:8px;background:radial-gradient(circle at 34% 28%,#D9D0FF,#B9A7FF 62%,#8E7BD6)}
+</style>
+<div class="page">
+  <div class="title">拼豆计时器</div>
+  <div class="subtitle">记录每一次拼豆的专注时长</div>
+  <div class="timer-card">
+    <div class="clock running">00:24:13</div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn pause">暂停</button>
+      <button class="ctrl-btn lap">计次</button>
+      <button class="ctrl-btn reset">重置</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">本次备注（可选）</div>
+    <textarea class="note-input" placeholder="如：拼底板 / 填色阶段 / 关联的作品名"></textarea>
+  </div>
+  <button class="save-btn">保存本次记录</button>
+  <div class="card">
+    <div class="card-title">历史记录（0）</div>
+    <div class="empty-sub">
+      <div class="empty-beads"><div class="eb eb-a"></div><div class="eb eb-b"></div><div class="eb eb-c"></div></div>
+      <span>还没有保存的计时记录</span>
+    </div>
+  </div>
+</div>
+</div></div>
+<p class=note">计时卡顶部加了「一排小豆」渐变条（珊瑚→奶黄→薄荷）；计时数字改深墨蓝，**运行中变珊瑚**（一眼看出在计时）；
+三个按钮分三级：暂停=珊瑚主按钮 / 计次=薄荷描边 / 重置=幽灵按钮；空态用三颗糖果小豆代替纯文字。</p>

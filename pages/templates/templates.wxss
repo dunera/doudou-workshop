@@ -1,0 +1,114 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 28rpx 60rpx;
+    background-color: #F8F3E9;
+    /* 拼豆钉板底纹 */
+    background-image: radial-gradient(circle, rgba(30,46,67,.06) 2rpx, transparent 2rpx);
+    background-size: 30rpx 30rpx;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24rpx;
+}
+
+.title {
+    font-size: 48rpx;
+    font-weight: 700;
+    color: #1B2436;
+}
+
+.subtitle {
+    margin-top: 10rpx;
+    font-size: 26rpx;
+    color: #646a73;
+}
+
+.cat-tabs {
+    white-space: nowrap;
+    margin-bottom: 24rpx;
+}
+
+.cat-tab {
+    display: inline-block;
+    padding: 12rpx 28rpx;
+    margin-right: 14rpx;
+    font-size: 26rpx;
+    color: #1B2436;
+    background: #ffffff;
+    border-radius: 999rpx;
+    border: 2rpx solid #EDE6D8;
+}
+
+.cat-tab.active {
+    color: #10172A;
+    background: #3ED9C0;
+    border-color: #3ED9C0;
+    font-weight: 600;
+}
+
+.tpl-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.tpl-card {
+    box-sizing: border-box;
+    width: 31%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18rpx 10rpx;
+    margin-bottom: 20rpx;
+    background: #ffffff;
+    border: 2rpx solid #EDE6D8;
+    border-radius: 28rpx;
+    box-shadow: 0 8rpx 22rpx rgba(27,36,54,.07);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.tpl-card:active { transform: translateY(2rpx) scale(.985); box-shadow: 0 3rpx 10rpx rgba(27,36,54,.06); }
+
+/* 预览底色 = 页面纸面色：小程序 canvas 画在**原生层**（比 WebView 页面先上屏 ✓），
+   底色不一致就会看到「预览先出现、页面背景后补上」的闪烁 ✓ → 统一成纸面色即可消除 ✓ */
+.canvas-wrap {
+    width: 100%;
+    height: 176rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F8F3E9;
+    border-radius: 18rpx;
+    overflow: hidden;
+    padding: 8rpx;
+    box-sizing: border-box;
+}
+
+.tpl-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #F8F3E9;   /* 与 wrap 同色 ✓ */
+}
+
+.tpl-name {
+    margin-top: 14rpx;
+    font-size: 24rpx;
+    color: #1B2436;
+    text-align: center;
+}
+
+.bottom-space {
+    height: 40rpx;
+}
+
+.hidden-canvas {
+    position: fixed;
+    left: -10000rpx;
+    top: 0;
+    width: 100rpx;
+    height: 100rpx;
+}

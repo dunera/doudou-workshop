@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>首页 · 豆豆工坊</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1220;color:#F5EFE4;font:14px/1.7 -apple-system,"PingFang SC",system-ui,sans-serif;padding:30px}
+h2{font-size:16px;color:#3ED9C0;margin:0 0 14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:17px;background:#FF6B7E;border-radius:99px}
+.phone{width:330px;border-radius:38px;background:#0f1523;padding:9px;box-shadow:0 22px 50px rgba(0,0,0,.5);margin:0 auto}
+.screen{border-radius:30px;overflow:hidden}
+.page{box-sizing:border-box;min-height:640px;padding:24px 14px 30px;background-color:#F8F3E9;
+ background-image:radial-gradient(circle,rgba(30,46,67,.06) 1px,transparent 1px);background-size:15px 15px;color:#1B2436}
+.header{display:flex;flex-direction:column;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:7px}
+.title{font-size:25px;font-weight:800;letter-spacing:1px;color:#1B2436}
+.brand-beads{position:relative;width:37px;height:15px}
+.brand-beads .bb{position:absolute;border-radius:50%}
+.brand-beads .bb-a{width:13px;height:13px;left:0;top:1px;background:radial-gradient(circle at 34% 28%,#FF9FAD,#FF6B7E 62%,#E85165)}
+.brand-beads .bb-b{width:10px;height:10px;left:13px;top:0;background:radial-gradient(circle at 34% 28%,#FFE3AC,#FFC857 62%,#D9A020)}
+.brand-beads .bb-c{width:8px;height:8px;left:23px;top:6px;background:radial-gradient(circle at 34% 28%,#A6F2E6,#3ED9C0 62%,#23B9A3)}
+.subtitle{margin-top:5px;font-size:13px;color:#6E7C90}
+.nav{display:flex;flex-wrap:wrap;gap:9px}
+.nav-card{width:calc(50% - 5px);box-sizing:border-box;min-height:116px;padding:13px 11px;margin-bottom:9px;background:#fff;
+ border:1px solid #EDE6D8;border-radius:30rpx;border-radius:15px;display:flex;flex-direction:column;align-items:flex-start;
+ box-shadow:0 4px 11px rgba(27,36,54,.07);transition:transform .15s ease}
+.nav-card:active{transform:translateY(1px) scale(.985)}
+.nav-card.wide{width:100%;min-height:0;flex-direction:row;align-items:center;gap:9px;padding:11px 12px}
+.nav-card.wide .nav-title{margin-top:0}
+.nav-card.wide .nav-desc{margin-top:2px}
+.nav-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.nav-arrow{font-size:20px;color:#C8D6E2;line-height:1}
+.nav-ico{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#F8F3E9;margin-bottom:8px}
+.nav-ic{width:28px;height:28px;display:block}
+.nav-card.wide .nav-ico{margin-bottom:0;flex:none}
+.c-photo .nav-ico{background:#FFEDEF}.c-draw .nav-ico{background:#E2F7F2}.c-lib .nav-ico{background:#EFEBFF}
+.c-timer .nav-ico{background:#FFF3D9}.c-tpl .nav-ico{background:#E4F1FC}
+.nav-title{font-size:16px;font-weight:700;color:#1B2436}
+.nav-desc{margin-top:3px;font-size:11.5px;line-height:1.5;color:#6E7C90}
+.note{max-width:560px;color:#8FA0B5;font-size:12.5px;margin:16px auto 0}
+</style><h2>首页（图标全部换成自绘 SVG）</h2>
+<div class=phone><div class=screen><div class="page">
+  <div class=header>
+    <div class=brand"><div class=title>拼豆图纸设计</div>
+      <div class="brand-beads"><div class="bb bb-a"></div><div class="bb bb-b"></div><div class="bb bb-c"></div></div>
+    </div>
+    <div class=subtitle>照片转图 · 手绘 · 计时 · 作品收藏</div>
+  </div>
+  <div class=nav><div class="nav-card c-photo"><div class="nav-ico"><img class="nav-ic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cmVjdCB4PSIyIiB5PSI2LjUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMy41IiByeD0iMy4yIiBmaWxsPSIjRkY2QjdFIiBzdHJva2U9IiMxMjE2MUMiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTguMiA2LjVsMS41LTIuNmg0LjZsMS41IDIuNiIgZmlsbD0iI0ZGNkI3RSIgc3Ryb2tlPSIjMTIxNjFDIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTMiIHI9IjQuMSIgZmlsbD0iI0Y4RjNFOSIgc3Ryb2tlPSIjMTIxNjFDIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTMiIHI9IjEuNSIgZmlsbD0iIzEyMTYxQyIvPjxwYXRoIGQ9Ik00LjggMTBoMi4yIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42NSIvPjwvc3ZnPg=="></div><div class="nav-title">图片转图纸</div><div class="nav-desc">照片一键变拼豆图纸</div></div><div class="nav-card c-draw"><div class="nav-ico"><img class="nav-ic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cmVjdCB4PSIyLjUiIHk9IjQuNSIgd2lkdGg9IjEzLjUiIGhlaWdodD0iMTUiIHJ4PSIyLjYiIGZpbGw9IiNGOEYzRTkiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNS42IDE1LjhjMi40LTEuMSAzLjgtMyA0LjctNS45IiBzdHJva2U9IiMzRUQ5QzAiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgzOCAxOCA4KSI+PHJlY3QgeD0iMTYiIHk9IjIuNiIgd2lkdGg9IjQiIGhlaWdodD0iOC42IiByeD0iMS41IiBmaWxsPSIjM0VEOUMwIiBzdHJva2U9IiMxMjE2MUMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTE2LjIgMTEuMmgzLjZsLTEuOCA0LjZ6IiBmaWxsPSIjRjhGM0U5IiBzdHJva2U9IiMxMjE2MUMiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPg=="></div><div class="nav-title">手绘画布</div><div class="nav-desc">自由绘制 / 立体拆分</div></div><div class="nav-card c-lib"><div class="nav-ico"><img class="nav-ic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cmVjdCB4PSIyLjYiIHk9IjYuNSIgd2lkdGg9IjQiIGhlaWdodD0iMTMuNSIgcng9IjEuNCIgZmlsbD0iI0I5QTdGRiIgc3Ryb2tlPSIjMTIxNjFDIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjcuOCIgeT0iNCIgd2lkdGg9IjQiIGhlaWdodD0iMTYiIHJ4PSIxLjQiIGZpbGw9IiM4RTdCRDYiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIxMyIgeT0iNy41IiB3aWR0aD0iNCIgaGVpZ2h0PSIxMi41IiByeD0iMS40IiBmaWxsPSIjQjlBN0ZGIiBzdHJva2U9IiMxMjE2MUMiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTE4IDkuNWgzLjR2MTAuNUgxOHoiIGZpbGw9IiNGOEYzRTkiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4="></div><div class="nav-title">作品库</div><div class="nav-desc">收藏与管理图纸</div></div><div class="nav-card c-timer"><div class="nav-ico"><img class="nav-ic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48Y2lyY2xlIGN4PSIxMiIgY3k9IjEzLjIiIHI9IjcuMyIgZmlsbD0iI0ZGQzg1NyIgc3Ryb2tlPSIjMTIxNjFDIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjkuNiIgeT0iMi4yIiB3aWR0aD0iNC44IiBoZWlnaHQ9IjIuOCIgcng9IjEuMSIgZmlsbD0iIzEyMTYxQyIvPjxwYXRoIGQ9Ik0xMiAzLjZ2MiIgc3Ryb2tlPSIjMTIxNjFDIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEyIDguOHY0LjRsMyAxLjgiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTMuMiIgcj0iMS4xIiBmaWxsPSIjMTIxNjFDIi8+PHBhdGggZD0iTTYuOCA4LjJhNi42IDYuNiAwIDAgMSAyLTIuNCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNiIvPjwvc3ZnPg=="></div><div class="nav-title">拼豆计时器</div><div class="nav-desc">记录制作时长</div></div><div class="nav-card wide c-tpl"><div class="nav-ico"><img class="nav-ic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cmVjdCB4PSIyLjUiIHk9IjIuNSIgd2lkdGg9IjE5IiBoZWlnaHQ9IjE5IiByeD0iMy40IiBmaWxsPSIjN0ZDOEY4IiBzdHJva2U9IiMxMjE2MUMiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHJlY3QgeD0iNS40IiB5PSI1LjQiIHdpZHRoPSI1IiBoZWlnaHQ9IjUiIHJ4PSIxLjMiIGZpbGw9IiNGOEYzRTkiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cmVjdCB4PSIxMy4yIiB5PSI1LjQiIHdpZHRoPSI1IiBoZWlnaHQ9IjUiIHJ4PSIxLjMiIGZpbGw9IiNGRjZCN0UiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cmVjdCB4PSI1LjQiIHk9IjEzLjIiIHdpZHRoPSI1IiBoZWlnaHQ9IjUiIHJ4PSIxLjMiIGZpbGw9IiMzRUQ5QzAiIHN0cm9rZT0iIzEyMTYxQyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cmVjdCB4PSIxMy4yIiB5PSIxMy4yIiB3aWR0aD0iNSIgaGVpZ2h0PSI1IiByeD0iMS4zIiBmaWxsPSIjRkZDODU3IiBzdHJva2U9IiMxMjE2MUMiIHN0cm9rZS13aWR0aD0iMS4zIi8+PC9zdmc+"></div><div class="nav-text"><div class="nav-title">模板广场</div><div class="nav-desc">105 张现成拼豆图纸，选一张直接进画布编辑</div></div><div class="nav-arrow">›</div></div></div>
+</div></div></div>
+<p class=note>五个入口图标全部换成与工具条同一套语言的自绘 SVG（糖果色块 + 深描边 + 一道高光），
+每个入口配一个专属的糖果色底块；最后一张「模板广场」改成整宽横卡（图标在左 + 文字 + 箭头），打破两列网格的节奏；
+标题旁加了三颗小豆的品牌标记。</p>

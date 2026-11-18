@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>空态 · 豆豆工坊</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1220;color:#F5EFE4;font:14px/1.7 -apple-system,"PingFang SC",system-ui,sans-serif;padding:30px}
+h2{font-size:16px;color:#3ED9C0;margin:26px 0 14px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:17px;background:#FF6B7E;border-radius:99px}
+.phones{display:flex;gap:26px;flex-wrap:wrap}
+.phone{width:330px;border-radius:38px;background:#0f1523;padding:9px;box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.screen{border-radius:30px;overflow:hidden}
+.dark{background-color:#141C2B;background-image:radial-gradient(circle,rgba(245,239,228,.05) 1px,transparent 1px);background-size:14px 14px}
+.stage{height:400px;position:relative}
+
+/* —— 与 studio.wxss 完全一致 —— */
+.empty-stage{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10rpx;padding:40rpx}
+.es-beads{position:relative;width:120px;height:95px;margin-bottom:5px}
+.eb-main{position:absolute;left:50%;top:52%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#FF9FAD 0%,#FF6B7E 44%,#E85165 100%);
+  box-shadow:0 8px 17px rgba(255,107,126,.30),inset 0 -3.5px 7px rgba(0,0,0,.20)}
+.eb-main::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1B2436;box-shadow:inset 0 1px 2.5px rgba(0,0,0,.55)}
+.eb{position:absolute;border-radius:50%}
+.eb-a{width:23px;height:23px;left:4px;top:12px;background:radial-gradient(circle at 34% 28%,#A6F2E6,#3ED9C0 62%,#23B9A3);box-shadow:0 4px 9px rgba(62,217,192,.24)}
+.eb-b{width:18px;height:18px;right:8px;top:5px;background:radial-gradient(circle at 34% 28%,#FFE3AC,#FFC857 62%,#D9A020);box-shadow:0 4px 9px rgba(255,200,87,.22)}
+.eb-c{width:14px;height:14px;right:17px;bottom:7px;background:radial-gradient(circle at 34% 28%,#D9D0FF,#B9A7FF 62%,#8E7BD6);box-shadow:0 3px 7px rgba(185,167,255,.22)}
+.empty-stage .es-t{font-size:16px;color:#F5EFE4;font-weight:700;letter-spacing:1.5px;margin-top:2px}
+.empty-stage .es-s{font-size:12px;color:#6E7C90;text-align:center;line-height:1.6}
+.empty-stage .es-row{display:flex;gap:6px;margin-top:9px}
+.es-btn{padding:8px 15px;background:#232E43;border:1px solid #3ED9C0;color:#3ED9C0;border-radius:999px;font-size:12.5px;font-weight:600}
+.es-btn.primary{background:linear-gradient(180deg,#FF8496,#FF6B7E);border-color:transparent;color:#22101A;font-weight:700;box-shadow:0 3px 9px rgba(255,107,126,.28)}
+.es-btn:active{transform:translateY(1px) scale(.98);opacity:.92}
+.note{max-width:520px;color:#8FA0B5;font-size:12.5px}
+code{background:#1b2436;padding:1px 6px;border-radius:5px;color:#3ED9C0;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+</style>
+<h2>空态（还没有图纸）</h2>
+<div class=phones>
+  <div class=phone><div class="screen dark"><div class=stage>
+    <div class="empty-stage">
+      <div class="es-beads">
+        <div class="eb eb-a"></div><div class="eb eb-b"></div><div class="eb eb-c"></div><div class="eb-main"></div>
+      </div>
+      <div class="es-t">还没有图纸</div>
+      <div class="es-s">选一张照片，点「生成图纸」开始</div>
+      <div class="es-row">
+        <div class="es-btn primary">🖼 相册</div><div class="es-btn">📸 拍照</div><div class="es-btn">📑 模板库</div>
+      </div>
+    </div>
+  </div></div></div>
+</div>
+<p class=note>主豆 = 拼豆本体（径向渐变做出球面高光 + 暗部 + 中心的孔），三颗小豆用糖果色区分三个入口的优先级；三个按钮只有「相册」是主按钮（珊瑚），其余是薄荷描边次按钮 —— 层级一眼分明。</p>

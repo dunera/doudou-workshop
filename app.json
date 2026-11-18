@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/photo/photo",
+    "pages/draw/draw",
+    "pages/works/works",
+    "pages/work-detail/work-detail",
+    "pages/timer/timer",
+    "pages/templates/templates"
+  ],
+  "subPackages": [
+    { "root": "pages/studio", "pages": ["studio"] }
+  ],
+  "window": {
+    "navigationBarTitleText": "拼豆图纸设计",
+    "navigationBarBackgroundColor": "#F8F3E9",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F8F3E9",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

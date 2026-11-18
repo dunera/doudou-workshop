@@ -1,0 +1,7 @@
+{
+  "name": "pindou-studio",
+  "version": "1.0.0",
+  "description": "拼豆图纸工作室小程序（含真 3D：WebGL + threejs-miniprogram）",
+  "private": true,
+  "dependencies": {}
+}

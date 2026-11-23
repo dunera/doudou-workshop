@@ -4337,7 +4337,7 @@ Page({
     },
     onShareTimeline() {
         return {
-            title: '拼豆图纸设计 · 云端照片转图 / 3D 预览 / 模拟烫豆',
+            title: '拼豆图纸设计 · 自动照片转图 / 3D 预览 / 模拟烫豆',
             imageUrl: '/assets/brand/share-cover.jpg',
         };
     },

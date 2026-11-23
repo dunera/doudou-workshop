@@ -6,7 +6,7 @@
                 <view class="bb bb-a"></view><view class="bb bb-b"></view><view class="bb bb-c"></view>
             </view>
         </view>
-        <text class="subtitle">云端照片转图 · 手绘 · 计时收藏</text>
+        <text class="subtitle">自动照片转图 · 手绘 · 计时收藏</text>
     </view>
 
     <!-- 首屏核心主推：云端拼豆工坊 -->

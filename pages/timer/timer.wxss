@@ -30,7 +30,7 @@
 
 .subtitle {
     margin-top: 8rpx;
-    font-size: 25rpx;
+    font-size: 28rpx;
     color: #6E7C90;
 }
 
@@ -56,7 +56,7 @@
 .status-pill {
     display: inline-flex; align-items: center; gap: 10rpx;
     padding: 8rpx 18rpx; border-radius: 999rpx;
-    background: #F5EFE4; color: #6E7C90; font-size: 22rpx; font-weight: 600;
+    background: #F5EFE4; color: #6E7C90; font-size: 25rpx; font-weight: 600;
 }
 .st-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #A7B4C6; }
 .status-pill.on { background: #FFEDEF; color: #E85165; }
@@ -65,7 +65,7 @@
 .status-pill.paused .st-dot { background: #FFC857; }
 .lap-badge {
     padding: 6rpx 16rpx; border-radius: 999rpx;
-    background: #E2F7F2; color: #168F7B; font-size: 21rpx; font-weight: 700;
+    background: #E2F7F2; color: #168F7B; font-size: 24rpx; font-weight: 700;
 }
 
 /* 墨蓝钉板显示屏：衬托糖果豆子时钟 */
@@ -105,7 +105,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 27rpx;
+    font-size: 30rpx;
     font-weight: 700;
     border-radius: 999rpx;
     box-sizing: border-box;
@@ -159,14 +159,14 @@
 }
 
 .card-title {
-    font-size: 30rpx;
+    font-size: 32rpx;
     font-weight: 700;
     color: #1B2436;
 }
-.card-sub { font-size: 22rpx; color: #A7B4C6; }
+.card-sub { font-size: 25rpx; color: #A7B4C6; }
 .card-badge {
     padding: 4rpx 14rpx; border-radius: 999rpx;
-    background: #F8F3E9; color: #6E7C90; font-size: 22rpx; font-weight: 600;
+    background: #F8F3E9; color: #6E7C90; font-size: 25rpx; font-weight: 600;
 }
 
 .quick-tags {
@@ -181,7 +181,7 @@
     background: #F8F3E9;
     border: 1rpx solid #E5DEC9;
     color: #4C5A6E;
-    font-size: 22rpx;
+    font-size: 25rpx;
     font-weight: 600;
 }
 .q-tag:active { background: #E2F7F2; border-color: #3ED9C0; color: #168F7B; }
@@ -191,7 +191,7 @@
     box-sizing: border-box;
     height: 120rpx;
     padding: 18rpx 20rpx;
-    font-size: 26rpx;
+    font-size: 29rpx;
     line-height: 1.45;
     color: #1B2436;
     background: #FBF7EF;
@@ -208,7 +208,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28rpx;
+    font-size: 31rpx;
     font-weight: 800;
     letter-spacing: 2rpx;
     color: #22101A;
@@ -234,30 +234,30 @@
     border-radius: 999rpx;
     background: #E2F7F2;
     color: #168F7B;
-    font-size: 22rpx;
+    font-size: 25rpx;
     font-weight: 700;
 }
 
 .lap-dur {
     flex: 1;
-    font-size: 29rpx;
+    font-size: 32rpx;
     font-weight: 700;
     color: #1B2436;
     font-variant-numeric: tabular-nums;
 }
 
 .lap-total {
-    font-size: 24rpx;
+    font-size: 27rpx;
     color: #8E9BAE;
     font-variant-numeric: tabular-nums;
 }
 
 /* 历史汇总 & 列表 */
-.history-summary { font-size: 22rpx; color: #6E7C90; }
+.history-summary { font-size: 25rpx; color: #6E7C90; }
 .hs-num { color: #E85165; font-weight: 700; }
 
 .empty-sub {
-    font-size: 25rpx;
+    font-size: 28rpx;
     color: #A7B4C6;
     text-align: center;
     padding: 28rpx 0;
@@ -296,25 +296,25 @@
 .rec-top { display: flex; align-items: center; gap: 12rpx; }
 
 .rec-dur {
-    font-size: 32rpx;
+    font-size: 34rpx;
     font-weight: 800;
     color: #1B2436;
     font-variant-numeric: tabular-nums;
 }
 .rec-lap-pill {
     padding: 2rpx 12rpx; border-radius: 999rpx;
-    background: #FFF3D9; color: #B87B00; font-size: 20rpx; font-weight: 600;
+    background: #FFF3D9; color: #B87B00; font-size: 23rpx; font-weight: 600;
 }
 
 .rec-meta {
     margin-top: 4rpx;
-    font-size: 22rpx;
+    font-size: 25rpx;
     color: #8E9BAE;
 }
 
 .rec-note {
     margin-top: 6rpx;
-    font-size: 23rpx;
+    font-size: 26rpx;
     color: #4C5A6E;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -325,7 +325,7 @@
     flex-shrink: 0;
     margin-left: 16rpx;
     padding: 10rpx 22rpx;
-    font-size: 23rpx;
+    font-size: 26rpx;
     font-weight: 600;
     color: #E85165;
     background: #FFEDEF;

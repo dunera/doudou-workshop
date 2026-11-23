@@ -40,7 +40,7 @@ page {
     border-radius: 999rpx;
     background: #FFFFFF;
     border: 2rpx solid #EDE6D8;
-    font-size: 24rpx;
+    font-size: 27rpx;
     color: #6E7C90;
 }
 
@@ -56,7 +56,7 @@ page {
     border-radius: 999rpx;
     background: #FFFFFF;
     border: 2rpx solid #EDE6D8;
-    font-size: 22rpx;
+    font-size: 25rpx;
     color: #6E7C90;
     font-weight: 600;
 }
@@ -83,7 +83,7 @@ page {
     display: inline-block;
     padding: 12rpx 28rpx;
     margin-right: 14rpx;
-    font-size: 25rpx;
+    font-size: 28rpx;
     font-weight: 600;
     color: #6E7C90;
     background: #FFFFFF;
@@ -116,13 +116,13 @@ page {
 }
 
 .card-title {
-    font-size: 30rpx;
+    font-size: 32rpx;
     font-weight: 700;
     color: #1B2436;
 }
 
 .card-hint {
-    font-size: 22rpx;
+    font-size: 25rpx;
     color: #8E9BAE;
 }
 
@@ -150,7 +150,7 @@ page {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24rpx;
+    font-size: 27rpx;
     color: #8E9BAE;
 }
 
@@ -173,7 +173,7 @@ page {
 }
 
 .stat-num {
-    font-size: 32rpx;
+    font-size: 34rpx;
     font-weight: 800;
     color: #1B2436;
 }
@@ -188,7 +188,7 @@ page {
 
 .stat-label {
     margin-top: 4rpx;
-    font-size: 21rpx;
+    font-size: 24rpx;
     color: #6E7C90;
 }
 
@@ -225,7 +225,7 @@ page {
 }
 
 .bead-code {
-    font-size: 26rpx;
+    font-size: 29rpx;
     font-weight: 700;
     color: #1B2436;
     flex-shrink: 0;
@@ -234,7 +234,7 @@ page {
 .bead-name {
     flex: 1;
     min-width: 0;
-    font-size: 24rpx;
+    font-size: 27rpx;
     color: #4C5A6E;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -249,19 +249,19 @@ page {
 }
 
 .count-num {
-    font-size: 25rpx;
+    font-size: 28rpx;
     font-weight: 700;
     color: #1B2436;
 }
 
 .count-pct {
-    font-size: 21rpx;
+    font-size: 24rpx;
     color: #8E9BAE;
 }
 
 .no-bead {
     padding: 30rpx 0;
-    font-size: 26rpx;
+    font-size: 29rpx;
     color: #8E9BAE;
     text-align: center;
 }
@@ -282,7 +282,7 @@ page {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 27rpx;
+    font-size: 30rpx;
     font-weight: 700;
     border-radius: 999rpx;
     border: 2rpx solid transparent;
@@ -334,6 +334,6 @@ page {
 }
 
 .empty-text {
-    font-size: 30rpx;
+    font-size: 32rpx;
     color: #8E9BAE;
 }

@@ -47,14 +47,14 @@ Page({
     },
     onShareAppMessage() {
         return {
-            title: 'AI 一键照片转拼豆图纸，148 款热门模板免费用！',
+            title: '云端一键照片转拼豆图纸，148 款热门模板免费用！',
             path: '/pages/index/index',
             imageUrl: '/assets/brand/share-cover.jpg',
         };
     },
     onShareTimeline() {
         return {
-            title: '拼豆图纸设计 · AI 照片转拼豆 / 3D 预览 / 模拟烫豆',
+            title: '拼豆图纸设计 · 云端照片转拼豆 / 3D 预览 / 模拟烫豆',
             imageUrl: '/assets/brand/share-cover.jpg',
         };
     },

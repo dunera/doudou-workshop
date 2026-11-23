@@ -6,28 +6,28 @@
                 <view class="bb bb-a"></view><view class="bb bb-b"></view><view class="bb bb-c"></view>
             </view>
         </view>
-        <text class="subtitle">AI 创意生图 · 照片转图 · 手绘 · 计时收藏</text>
+        <text class="subtitle">云端照片转图 · 手绘 · 计时收藏</text>
     </view>
 
-    <!-- 首屏核心主推：AI 拼豆创意工坊 -->
+    <!-- 首屏核心主推：云端拼豆工坊 -->
     <view class="ai-hero-card" bindtap="goAiStudio">
         <view class="ah-top">
             <view class="ah-brand">
-                <view class="ah-ico"><text class="ai-ico-txt">AI</text></view>
+                <view class="ah-ico"><text class="ai-ico-txt">云</text></view>
                 <view class="ah-titles">
                     <view class="ah-title-row">
-                        <text class="ah-title">AI 拼豆创意工坊</text>
-                        <text class="ah-model">混元 3.5</text>
+                        <text class="ah-title">拼豆创意工坊</text>
+                        <text class="ah-model">云端 GPU 引擎</text>
                     </view>
-                    <text class="ah-sub">图生图 / 文生图 · 6 种拼豆初版画风</text>
+                    <text class="ah-sub">照片转拼豆初版 · 12 种拼豆画风</text>
                 </view>
             </view>
             <text class="ah-go">进入 ›</text>
         </view>
-        <text class="ah-desc">上传照片或输入灵感，AI 直出可编辑拼豆图纸</text>
+        <text class="ah-desc">上传照片并挑选转换灵感，云端直出可编辑拼豆图纸</text>
         <view class="ah-actions">
             <view class="ah-btn primary" catchtap="goAiImage">🪄 照片转拼豆风</view>
-            <view class="ah-btn mint" catchtap="goAiText">✨ 文生图创作</view>
+            <view wx:if="{{false}}" class="ah-btn mint" catchtap="goAiText">✨ 文生图创作</view>
         </view>
     </view>
 

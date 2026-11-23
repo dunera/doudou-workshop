@@ -15,7 +15,7 @@
     <view class="top-actions">
       <view class="tb-btn ver-btn" bindtap="toggleVersionPanel">{{currentVersion || '历史'}} ▾</view>
       <view class="tb-btn" bindtap="saveWork">保存</view>
-      <view class="tb-btn primary" bindtap="openPoster">导出/分享</view>
+      <view class="tb-btn export-btn" bindtap="openPoster">导出</view>
     </view>
     <!-- 历史版本面板（点击“历史版本 ▾”展开） -->
     <view wx:if="{{showVersionPanel}}" class="ver-mask" bindtap="closeVersionPanel"></view>
@@ -125,21 +125,20 @@
               <view class="eb-main"></view>
             </view>
             <text class="es-t">还没有图纸</text>
-            <text class="es-s">{{mode==='image'?'用 AI 创意生图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用 AI 生成初版直接开画'}}</text>
+            <text class="es-s">{{mode==='image'?'用云端渲染出图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用云端出图生成初版直接开画'}}</text>
 
-            <!-- 突出展示：AI 拼豆生图主卡片 -->
+            <!-- 突出展示：云端渲染出图主卡片 -->
             <view class="es-ai-hero" bindtap="openAiPanel">
               <view class="eah-top">
                 <view class="eah-title-row">
-                  <text class="eah-title">✨ AI 拼豆生图</text>
-                  <text class="eah-tag">混元 3.5</text>
+                  <text class="eah-title">✨ 云端渲染出图</text>
                 </view>
                 <view class="eah-quota">剩余 {{quotaRemaining}} 次 ›</view>
               </view>
-              <text class="eah-desc">上传照片或输入灵感，AI 直出可编辑拼豆图纸</text>
+              <text class="eah-desc">上传照片并挑选转换灵感，云端直出可编辑拼豆图纸</text>
               <view class="eah-actions">
                 <view class="eah-btn primary" data-mode="image" catchtap="openAiPanel">🪄 照片转拼豆风</view>
-                <view class="eah-btn mint" data-mode="text" catchtap="openAiPanel">✨ 文生图创作</view>
+                <view wx:if="{{false}}" class="eah-btn mint" data-mode="text" catchtap="openAiPanel">✨ 文生图创作</view>
               </view>
             </view>
 
@@ -195,14 +194,14 @@
         <view class="panel-body">
           <!-- 一站：规格调整 -->
           <view wx:if="{{dockStage==='plan'}}">
-            <!-- AI 拼豆风格转换入口（结合当前照片/文生图） -->
-            <view class="plan-ai-card" data-mode="{{srcImage ? 'image' : 'text'}}" bindtap="openAiPanel">
+            <!-- 云端拼豆风格转换入口 -->
+            <view class="plan-ai-card" data-mode="image" bindtap="openAiPanel">
               <view class="pac-left">
                 <image wx:if="{{srcImage}}" class="pac-thumb" src="{{srcImage}}" mode="aspectFill"/>
-                <view wx:else class="pac-badge">AI 拼豆</view>
+                <view wx:else class="pac-badge">云端拼豆</view>
                 <view class="pac-info">
-                  <text class="pac-title">{{srcImage ? 'AI 转拼豆图纸初版风格' : 'AI 文生图 · 生成拼豆初版'}}</text>
-                  <text class="pac-desc">{{srcImage ? '把当前照片转成像素/Q版拼豆初版，出图更清晰' : '输入描述或选风格，一键生成拼豆像素初版图'}}</text>
+                  <text class="pac-title">{{srcImage ? '云端转拼豆图纸初版风格' : '云端渲染出图 · 照片转初版'}}</text>
+                  <text class="pac-desc">{{srcImage ? '把当前照片转成像素/Q版拼豆初版，出图更清晰' : '上传照片并选转换风格，一键生成拼豆像素初版图'}}</text>
                 </view>
               </view>
               <text class="pac-go">去转换 ›</text>
@@ -625,26 +624,26 @@
   <canvas type="2d" id="sampleCanvas" class="offscreen"></canvas>
   <canvas type="2d" id="posterCanvas" class="offscreen"></canvas>
 
-  <!-- 后台 AI 生图进度 / 完成待预览浮标（收起弹窗后不阻塞画布操作） -->
+  <!-- 后台云端出图进度 / 完成待预览浮标（收起弹窗后不阻塞画布操作） -->
   <view wx:if="{{aiLoading && !aiPanelOpen}}" class="ai-bg-pill" bindtap="openAiPanel">
     <view class="ai-bg-dot pulse"></view>
-    <text>{{aiStageText || 'AI 后台绘图中'}} · {{aiElapsed}}s</text>
+    <text>{{aiStageText || '云端后台计算中'}} · {{aiElapsed}}s</text>
     <text class="ai-bg-go">查看 ›</text>
   </view>
   <view wx:elif="{{aiReadyNotice && !aiPanelOpen && aiResult}}" class="ai-bg-pill ready" bindtap="openAiResultPreview">
     <view class="ai-bg-dot ready"></view>
-    <text>AI 底图已生成 · 点击预览结果</text>
+    <text>云端底图已生成 · 点击预览结果</text>
     <text class="ai-bg-go">去预览 ›</text>
   </view>
 
-  <!-- AI 生图面板（混元 hy-image-v3.5-preview · 文生图 / 图生图） -->
+  <!-- 云端渲染出图面板 -->
   <view class="ai-mask" wx:if="{{aiPanelOpen}}" bindtap="closeAiPanel">
     <view class="ai-panel" catchtap="noop">
       <view class="ai-grab"></view>
       <view class="ai-head">
         <view class="ai-title-wrap">
-          <text class="ai-title">AI 拼豆生图</text>
-          <text class="ai-model-tag">混元 3.5</text>
+          <text class="ai-title">云端渲染出图</text>
+          <text class="ai-model-tag">云端 GPU 引擎</text>
         </view>
         <view class="ai-head-right">
           <button class="ai-quota-pill" open-type="share" data-quota="1">
@@ -664,19 +663,20 @@
       <!-- 视图 1：创作设置 -->
       <block wx:if="{{aiView==='form'}}">
         <scroll-view scroll-y class="ai-body">
-        <view class="ai-modes">
+        <!-- 文生图模式暂时隐藏，后续需要可直接放开 -->
+        <view wx:if="{{false}}" class="ai-modes">
           <view class="ai-mode {{aiMode==='image'?'on':''}}" data-m="image" bindtap="setAiMode">图生图 · 照片转初版</view>
           <view class="ai-mode {{aiMode==='text'?'on':''}}" data-m="text" bindtap="setAiMode">文生图 · 灵感创作</view>
         </view>
 
-        <!-- 图生图参考图区 -->
+        <!-- 照片转初版参考图区 -->
         <view wx:if="{{aiMode==='image'}}" class="ai-ref-card">
           <view class="ai-ref-thumb-wrap" bindtap="aiChooseRef">
             <image wx:if="{{aiRefImage}}" class="ai-ref-img" src="{{aiRefImage}}" mode="aspectFill"/>
             <view wx:else class="ai-ref-empty">+</view>
           </view>
           <view class="ai-ref-info">
-            <text class="ai-ref-tip">{{aiUploadingRef ? '参考图处理中…' : (aiRefTempURL ? '参考图已就绪，将按所选风格转拼豆初版' : '上传照片，AI 自动简化色块生成拼豆初版')}}</text>
+            <text class="ai-ref-tip">{{aiUploadingRef ? '参考图处理中…' : (aiRefTempURL ? '参考图已就绪，将按所选风格转拼豆初版' : '上传照片，云端自动简化色块生成拼豆初版')}}</text>
             <view class="ai-ref-btns">
               <view class="ai-ref-pick" bindtap="aiChooseRef">{{aiRefImage ? '更换照片' : '+ 选择照片'}}</view>
               <view wx:if="{{srcImage}}" class="ai-ref-pick ghost" bindtap="aiUseCurrentSrc">用画布原图</view>
@@ -703,39 +703,41 @@
           </view>
         </view>
 
-        <!-- 提示词细节调整区 + 比例 -->
+        <!-- 照片转初版 · 转换灵感 + 画面比例（细节描述文本框暂时隐藏） -->
         <view class="ai-sec-head">
-          <text class="ai-sec-title">细节描述</text>
+          <text class="ai-sec-title">转换灵感</text>
           <view class="ai-inline-ops">
             <view class="ai-size-mini {{aiSize===item.v?'on':''}}" wx:for="{{aiSizes}}" wx:key="v" data-v="{{item.v}}" bindtap="setAiSize">{{item.label}}</view>
-            <text class="ai-reset-btn" bindtap="resetAiPrompt">重置</text>
           </view>
         </view>
-        <textarea class="ai-input" cursor-spacing="20" placeholder="已内置拼豆基准约束（纯白底/平涂色块/无渐变），此处只需输入主体与细节（如：戴蝴蝶结的小黑猫）…" value="{{aiPrompt}}" bindinput="onAiPromptInput" maxlength="1000"/>
+        <view wx:if="{{aiMode==='image'}}" class="ai-quick-row">
+          <view wx:for="{{aiImageInspirations}}" wx:key="id" class="ai-quick-chip {{aiInspireId===item.id?'on':''}}" data-id="{{item.id}}" bindtap="useAiImageInspiration">{{item.label}}</view>
+        </view>
+        <textarea wx:if="{{false}}" class="ai-input" cursor-spacing="20" placeholder="已内置拼豆基准约束（纯白底/平涂色块/无渐变），此处只需输入主体与细节（如：戴蝴蝶结的小黑猫）…" value="{{aiPrompt}}" bindinput="onAiPromptInput" maxlength="1000"/>
 
-        <!-- 快捷主题（文生图） -->
-        <view wx:if="{{aiMode==='text'}}" class="ai-quick-row">
+        <!-- 快捷主题（文生图，随文生图隐藏） -->
+        <view wx:if="{{false && aiMode==='text'}}" class="ai-quick-row">
           <text class="ai-quick-lbl">灵感：</text>
           <view wx:for="{{aiQuickSubjects}}" wx:key="*this" class="ai-quick-chip" data-sub="{{item}}" bindtap="useAiQuickSubject">{{item}}</view>
         </view>
 
         <view class="ai-tip-box">
-          <text class="ai-tip-text">💡 生成后将先展示底图预览，确认满意再一键转为可编辑拼豆图纸。</text>
+          <text class="ai-tip-text">💡 云端渲染后将先展示底图预览，确认满意再一键转为可编辑拼豆图纸。</text>
         </view>
         </scroll-view>
 
         <view class="ai-footer">
           <view wx:if="{{aiLoading}}" class="ai-wait-box">
             <view class="ai-wait-top">
-              <view class="ai-wait-l"><view class="ai-bg-dot pulse"></view><text>{{aiStageText || 'AI 正在后台绘制…'}}</text></view>
+              <view class="ai-wait-l"><view class="ai-bg-dot pulse"></view><text>{{aiStageText || '云端正在后台计算…'}}</text></view>
               <text class="ai-wait-t">{{aiElapsed}}s</text>
             </view>
             <view class="ai-wait-bar"><view class="ai-wait-fill" style="width:{{aiProgress}}%"></view></view>
             <view class="ai-wait-acts">
-              <view class="ai-r-btn ghost" bindtap="closeAiPanel">收起先逛逛（后台继续生成）</view>
+              <view class="ai-r-btn ghost" bindtap="closeAiPanel">收起先逛逛（后台继续计算）</view>
             </view>
           </view>
-          <view wx:else class="gen-btn ai-gen" bindtap="aiGenerate">✨ AI 生成拼豆底图并预览</view>
+          <view wx:else class="gen-btn ai-gen" bindtap="aiGenerate">✨ 云端渲染出图并预览</view>
         </view>
       </block>
 

@@ -31,7 +31,7 @@
 
 .subtitle {
     margin-top: 10rpx;
-    font-size: 26rpx;
+    font-size: 29rpx;
     color: #6E7C90;
 }
 
@@ -54,20 +54,20 @@
 }
 .ah-titles { display: flex; flex-direction: column; gap: 4rpx; min-width: 0; }
 .ah-title-row { display: flex; align-items: center; gap: 10rpx; flex-wrap: wrap; }
-.ah-title { font-size: 34rpx; font-weight: 800; color: #1B2436; }
+.ah-title { font-size: 36rpx; font-weight: 800; color: #1B2436; }
 .ah-model {
     padding: 3rpx 12rpx; border-radius: 999rpx;
     background: #FFF3D9; border: 1rpx solid #F5D99B;
-    color: #B87B00; font-size: 19rpx; font-weight: 700;
+    color: #B87B00; font-size: 22rpx; font-weight: 700;
 }
-.ah-sub { font-size: 22rpx; color: #6E7C90; }
-.ah-go { font-size: 24rpx; font-weight: 700; color: #0F6E5E; padding-left: 10rpx; flex: none; }
-.ah-desc { display: block; font-size: 23rpx; color: #4C5A6E; line-height: 1.45; margin-bottom: 18rpx; }
+.ah-sub { font-size: 25rpx; color: #6E7C90; }
+.ah-go { font-size: 27rpx; font-weight: 700; color: #0F6E5E; padding-left: 10rpx; flex: none; }
+.ah-desc { display: block; font-size: 26rpx; color: #4C5A6E; line-height: 1.45; margin-bottom: 18rpx; }
 .ah-actions { display: flex; align-items: center; gap: 16rpx; }
 .ah-btn {
     flex: 1; display: flex; align-items: center; justify-content: center; gap: 8rpx;
     height: 76rpx; box-sizing: border-box; border: 2rpx solid transparent;
-    border-radius: 999rpx; font-size: 27rpx; font-weight: 700; letter-spacing: 1rpx;
+    border-radius: 999rpx; font-size: 30rpx; font-weight: 700; letter-spacing: 1rpx;
 }
 .ah-btn.primary {
     background: linear-gradient(180deg, #FF7B8D, #FF5C72); color: #FFFFFF;
@@ -80,7 +80,7 @@
 
 .sec-label {
     margin-bottom: 14rpx; padding-left: 14rpx; position: relative;
-    font-size: 24rpx; font-weight: 700; color: #6E7C90; letter-spacing: 2rpx;
+    font-size: 27rpx; font-weight: 700; color: #6E7C90; letter-spacing: 2rpx;
 }
 .sec-label::before {
     content: ""; position: absolute; left: 0; top: 6rpx;
@@ -145,14 +145,14 @@
 .c-tpl .nav-ico { background: #E4F1FC; }
 .c-ai { border-color: #FFD3D9; background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F8 100%); }
 .c-ai .nav-ico { background: linear-gradient(135deg, #FF8496, #FF6B7E); }
-.ai-ico-txt { font-size: 32rpx; font-weight: 800; color: #FFFFFF; letter-spacing: 1rpx; }
+.ai-ico-txt { font-size: 34rpx; font-weight: 800; color: #FFFFFF; letter-spacing: 1rpx; }
 .ai-title-row { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
 .ai-badge {
     padding: 3rpx 12rpx;
     border-radius: 999rpx;
     background: #FFEDEF;
     color: #E85165;
-    font-size: 20rpx;
+    font-size: 23rpx;
     font-weight: 700;
 }
 
@@ -162,14 +162,14 @@
 
 .nav-title {
     margin-top: 18rpx;
-    font-size: 32rpx;
+    font-size: 34rpx;
     font-weight: 700;
     color: #1B2436;
 }
 
 .nav-desc {
     margin-top: 6rpx;
-    font-size: 23rpx;
+    font-size: 26rpx;
     line-height: 1.5;
     color: #6E7C90;
 }

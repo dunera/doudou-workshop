@@ -40,6 +40,16 @@ const AI_SYSTEM_PROMPT = '严格限定为拼豆图纸专用底图：纯白干净
 const AI_DEFAULT_TEXT_PROMPT = '戴着红色小围巾的Q版小柴犬，开心吐舌头，圆润可爱';
 const AI_DEFAULT_IMAGE_PROMPT = '保留参考图主体神态与特征，简化复杂纹理，加一点可爱腮红';
 const AI_QUICK_SUBJECTS = ['Q版小柴犬', '招财小猫咪', '像素小恐龙', '草莓小蛋糕', '宇航员小熊'];
+const AI_IMAGE_INSPIRATIONS = [
+    { id: 'blush', label: '萌系腮红', prompt: '保留参考图主体神态与特征，简化复杂纹理，加一点可爱腮红' },
+    { id: 'outline', label: '粗黑描边', prompt: '保留主体特征，外轮廓加粗深色清晰描边，色块分明更像拼豆' },
+    { id: 'whitebg', label: '纯白简底', prompt: '自动去除杂乱背景改为纯白底，只保留居中主体，平涂有限色块' },
+    { id: 'chibi', label: 'Q版大头', prompt: '将主体调整为可爱Q版大头比例，突出五官神态，圆润简洁' },
+    { id: 'candy', label: '糖果高饱和', prompt: '提亮整体色彩并提高饱和度，采用明亮糖果配色，对比清晰' },
+    { id: 'sticker', label: '卡通贴纸', prompt: '卡通贴纸风格，主体外围留出柔和白边，色块干净无渐变' },
+    { id: 'pixel', label: '像素复古', prompt: '强化像素块感与复古游戏质感，减少细碎杂色与阴影' },
+    { id: 'pastel', label: '柔光治愈', prompt: '柔和粉彩治愈色调，减少暗部重阴影，适合制作桌面小摆件' },
+];
 const AI_STYLES = [
     {
         id: 'pixel',
@@ -94,6 +104,60 @@ const AI_STYLES = [
         dot: '#9DB4C0',
         swatches: ['#9DB4C0', '#D4A5A5', '#A8B89C', '#E8DCCB'],
         prompt: '莫兰迪低饱和高级灰调拼豆像素风，优雅柔和撞色，干净大色块平涂无渐变，纯白干净背景',
+    },
+    {
+        id: 'dopamine',
+        name: '多巴胺',
+        desc: '高饱和撞色',
+        tag: '热门',
+        dot: '#FF4F8B',
+        swatches: ['#FF4F8B', '#FFE600', '#00D2FF', '#7B61FF'],
+        prompt: '多巴胺高饱和撞色拼豆风格，明亮柠檬黄、电光蓝、玫粉等鲜明对比色块平涂，活力元气，纯白背景',
+    },
+    {
+        id: 'sticker',
+        name: '卡通贴纸',
+        desc: '白边立体',
+        tag: '爆款',
+        dot: '#FF8A65',
+        swatches: ['#FF8A65', '#FFD54F', '#4DD0E1', '#FFFFFF'],
+        prompt: '可爱卡通模切贴纸拼豆风格，主体外围带一圈清晰粗白边与深色细描边，色块干净无渐变，居中构图',
+    },
+    {
+        id: 'cream',
+        name: '奶油手账',
+        desc: '奶呼温柔',
+        tag: '少女',
+        dot: '#F7C5CC',
+        swatches: ['#FFF5E4', '#F7C5CC', '#F6DF9F', '#BFE6DB'],
+        prompt: '韩系奶油胶手账风拼豆初版，奶白、鹅黄、樱花粉温柔低对比纯色块，软萌圆润轮廓，纯白干净背景',
+    },
+    {
+        id: 'anime',
+        name: '二次元',
+        desc: '清透漫感',
+        tag: '动漫',
+        dot: '#64B5F6',
+        swatches: ['#64B5F6', '#FF80AB', '#FFE082', '#263238'],
+        prompt: '日系二次元动漫赛璐璐平涂拼豆风格，清晰五官神态与发丝分块，明暗二分平涂无渐变，纯白背景',
+    },
+    {
+        id: 'voxel',
+        name: '方块积木',
+        desc: '立体潮玩',
+        tag: '潮玩',
+        dot: '#4DB6AC',
+        swatches: ['#4DB6AC', '#FF7043', '#FFCA28', '#37474F'],
+        prompt: '立体像素积木潮玩拼豆风格，几何块面分明，有限纯色平涂，边缘利落干净，纯白干净背景',
+    },
+    {
+        id: 'guochao',
+        name: '国潮萌风',
+        desc: '朱砂金彩',
+        tag: '国风',
+        dot: '#E53935',
+        swatches: ['#E53935', '#FFB300', '#26A69A', '#212121'],
+        prompt: '新中式国潮Q版萌系拼豆风格，朱砂红、琉璃金、黛青等经典国风高饱和配色，大色块平涂清晰轮廓，纯白背景',
     },
 ];
 const CONTENT_RATIO = 0.9;   // 图案按比例缩放至板边长的 80%–100%（网页 customRatio=0.8，这里取中值 90%）
@@ -379,6 +443,8 @@ Page({
         aiStyleId: 'pixel',
         aiStyles: AI_STYLES,
         aiQuickSubjects: AI_QUICK_SUBJECTS,
+        aiImageInspirations: AI_IMAGE_INSPIRATIONS,
+        aiInspireId: 'blush',
         aiUploadingRef: false,
         aiRefImage: '',            // 图生图参考图本地临时路径
         aiRefFileID: '',           // 图生图参考图云存储 fileID
@@ -1040,6 +1106,21 @@ Page({
             if (!isPixelLike) { try { ctx.imageSmoothingQuality = 'high'; } catch (e) { } }
             ctx.drawImage(img, -dw * mScale / 2, -dh * mScale / 2, dw * mScale, dh * mScale);
             ctx.restore();
+            // 云端底图转拼豆图纸时，过滤右下角极小边缘的角标杂点，避免浪费色数预算或生成角落杂豆
+            if (that.data.aiGenerated && rot === 0) {
+                const imgRight = (mw + dw * mScale) / 2;
+                const imgBottom = (mh + dh * mScale) / 2;
+                const rw = Math.ceil(dw * mScale * 0.20) + 2;
+                const rh = Math.ceil(dh * mScale * 0.08) + 2;
+                const rx = Math.max(0, Math.floor(imgRight - rw));
+                const ry = Math.max(0, Math.floor(imgBottom - rh));
+                const probeX = Math.max(0, rx - 4), probeY = Math.max(0, ry - 4);
+                const probe = ctx.getImageData(probeX, probeY, 1, 1).data;
+                if (probe[0] >= 230 && probe[1] >= 230 && probe[2] >= 230) {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(rx, ry, rw + 2, rh + 2);
+                }
+            }
             let mid = ctx.getImageData(0, 0, mw, mh).data;
             // 释放离屏采样画布内存（最大 156×16 = 2496px，约 25MB）
             canvas.width = 1; canvas.height = 1;
@@ -4249,14 +4330,14 @@ Page({
             }, 1200);
         }
         return {
-            title: 'AI 一键照片转拼豆图纸，还能 3D 预览和模拟烫豆！',
+            title: '云端一键照片转拼豆图纸，还能 3D 预览和模拟烫豆！',
             path: '/pages/index/index',
             imageUrl: '/assets/brand/share-cover.jpg',
         };
     },
     onShareTimeline() {
         return {
-            title: '拼豆图纸设计 · AI 创意生图 / 照片转图 / 模拟烫豆',
+            title: '拼豆图纸设计 · 云端照片转图 / 3D 预览 / 模拟烫豆',
             imageUrl: '/assets/brand/share-cover.jpg',
         };
     },
@@ -4317,19 +4398,16 @@ Page({
         });
     },
 
-    openAiPanel(e) {
-        const reqMode = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.mode;
+    openAiPanel() {
         this.loadQuota();
-        const updates = { aiPanelOpen: true, aiView: 'form' };
-        const nextMode = reqMode || this.data.aiMode || 'text';
-        updates.aiMode = nextMode;
-        if (!this.data.aiPrompt || this.data.aiPrompt === AI_DEFAULT_TEXT_PROMPT || this.data.aiPrompt === AI_DEFAULT_IMAGE_PROMPT) {
-            updates.aiPrompt = nextMode === 'image' ? AI_DEFAULT_IMAGE_PROMPT : AI_DEFAULT_TEXT_PROMPT;
+        const updates = { aiPanelOpen: true, aiView: 'form', aiMode: 'image' };
+        if (!this.data.aiPrompt || this.data.aiPrompt === AI_DEFAULT_TEXT_PROMPT) {
+            updates.aiPrompt = AI_DEFAULT_IMAGE_PROMPT;
         }
         const openWithSnap = (svg) => {
             updates.overlaySnap = svg || '';
             this.setData(updates, () => {
-                if (nextMode === 'image' && !this.data.aiRefTempURL && this.data.srcImage) {
+                if (!this.data.aiRefTempURL && this.data.srcImage) {
                     this.uploadAiRefPath(this.data.srcImage, true);
                 }
             });
@@ -4366,6 +4444,12 @@ Page({
     setAiView(e) { this.setData({ aiView: e.currentTarget.dataset.v }); },
     clearAiRef() { this.setData({ aiRefImage: '', aiRefFileID: '', aiRefTempURL: '' }); },
     selectAiStyle(e) { this.setData({ aiStyleId: e.currentTarget.dataset.id }); },
+    useAiImageInspiration(e) {
+        const id = e.currentTarget.dataset.id;
+        const item = (this.data.aiImageInspirations || []).find((it) => it.id === id);
+        if (!item) return;
+        this.setData({ aiInspireId: item.id, aiPrompt: item.prompt });
+    },
     useAiQuickSubject(e) {
         const sub = e.currentTarget.dataset.sub;
         if (!sub) return;
@@ -4501,7 +4585,7 @@ Page({
         this._aiTimer = setInterval(() => {
             if (this._pageUnloaded || !this.data.aiLoading) { this._stopAiTimer(); return; }
             const s = Math.max(1, Math.floor((Date.now() - startAt) / 1000));
-            const stage = s < 5 ? '正在理解创作描述…' : (s < 13 ? 'AI 正在绘制拼豆底图…' : '正在精修边缘与色彩…');
+            const stage = s < 5 ? '正在解析照片特征…' : (s < 13 ? '云端正在计算拼豆底图…' : '正在精修边缘与色彩…');
             const pct = Math.min(92, Math.max(8, Math.round(92 * (1 - Math.exp(-s / 14)))));
             this.setData({ aiElapsed: s, aiStageText: stage, aiProgress: pct });
         }, 1000);
@@ -4578,18 +4662,22 @@ Page({
                         that.loadQuota();
                         return;
                     }
-                    that.setData({
-                        aiLoading: false,
-                        aiProgress: 100,
-                        aiStageText: '',
-                        aiView: 'result',
-                        aiReadyNotice: !that.data.aiPanelOpen,
-                        aiResult: { url: r.url, fileID: r.fileID, width: r.width, height: r.height },
-                    }, () => {
-                        that.loadQuota();
-                        if (!that.data.aiPanelOpen) {
-                            wx.showToast({ title: 'AI 底图已生成，点击上方提示预览', icon: 'none', duration: 2200 });
-                        }
+                    that.setData({ aiStageText: '正在优化预览图…', aiProgress: 94 });
+                    that._stripBottomRightWatermark(r, (cleanRes) => {
+                        if (that._pageUnloaded) return;
+                        that.setData({
+                            aiLoading: false,
+                            aiProgress: 100,
+                            aiStageText: '',
+                            aiView: 'result',
+                            aiReadyNotice: !that.data.aiPanelOpen,
+                            aiResult: cleanRes,
+                        }, () => {
+                            that.loadQuota();
+                            if (!that.data.aiPanelOpen) {
+                                wx.showToast({ title: '云端底图已生成，点击上方提示预览', icon: 'none', duration: 2200 });
+                            }
+                        });
                     });
                 },
                 fail(err) {
@@ -4602,7 +4690,7 @@ Page({
                     const isTimeout = msg.indexOf('timeout') >= 0 || msg.indexOf('-504003') >= 0 || msg.indexOf('TIME_OUT') >= 0;
                     wx.showModal({
                         title: isTimeout ? '生成超时了' : '生成未完成',
-                        content: isTimeout ? 'AI 绘制耗时较长，请稍后重试或简化描述后再生成' : '网络开小差了，请检查网络后重试',
+                        content: isTimeout ? '云端渲染耗时较长，请稍后重试' : '网络开小差了，请检查网络后重试',
                         showCancel: false,
                     });
                 },
@@ -4613,6 +4701,110 @@ Page({
             that.setData({ aiLoading: false, aiProgress: 0, aiStageText: '' });
             wx.showToast({ title: '云环境初始化失败', icon: 'none' });
         });
+    },
+
+    // 前端自动去除云端返回图片右下角的「AI生成」水印，返回干净的本地预览图
+    _stripBottomRightWatermark(r, cb) {
+        const that = this;
+        const fallback = () => cb({ url: r.url, rawUrl: r.url, fileID: r.fileID, width: r.width, height: r.height });
+        const processLocal = (localPath) => {
+            if (!localPath || that._pageUnloaded) { fallback(); return; }
+            wx.createSelectorQuery().select('#sampleCanvas').fields({ node: true }).exec((res) => {
+                if (that._pageUnloaded || !res || !res[0] || !res[0].node) { fallback(); return; }
+                const canvas = res[0].node;
+                const ctx = canvas.getContext('2d');
+                const img = canvas.createImage();
+                img.onload = () => {
+                    try {
+                        const w = img.width || r.width || 1024;
+                        const h = img.height || r.height || 1024;
+                        canvas.width = w;
+                        canvas.height = h;
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        // 右下角「AI生成」水印典型区域：右侧 22% × 底部 8%
+                        const rw = Math.max(40, Math.ceil(w * 0.22));
+                        const rh = Math.max(24, Math.ceil(h * 0.08));
+                        const rx = Math.max(0, w - rw);
+                        const ry = Math.max(0, h - rh);
+
+                        // 采样紧邻水印框上方与左侧的干净背景像素
+                        const topY = Math.max(0, ry - 4);
+                        const leftX = Math.max(0, rx - 4);
+                        const topData = ctx.getImageData(rx, topY, rw, 1).data;
+                        const leftData = ctx.getImageData(leftX, ry, 1, rh).data;
+                        let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+                        let minL = 255, maxL = 0;
+                        const samplePx = (d, idx) => {
+                            const pr = d[idx], pg = d[idx + 1], pb = d[idx + 2];
+                            const lum = (pr + pg + pb) / 3;
+                            if (lum < minL) minL = lum;
+                            if (lum > maxL) maxL = lum;
+                            sumR += pr; sumG += pg; sumB += pb; cnt++;
+                        };
+                        for (let i = 0; i < rw; i += 4) samplePx(topData, i * 4);
+                        for (let j = 0; j < rh; j += 3) samplePx(leftData, j * 4);
+
+                        const avgR = Math.round(sumR / Math.max(1, cnt));
+                        const avgG = Math.round(sumG / Math.max(1, cnt));
+                        const avgB = Math.round(sumB / Math.max(1, cnt));
+                        const spread = maxL - minL;
+
+                        if (spread <= 36 || (avgR >= 230 && avgG >= 230 && avgB >= 230)) {
+                            ctx.fillStyle = (avgR >= 242 && avgG >= 242 && avgB >= 242)
+                                ? '#FFFFFF'
+                                : ('rgb(' + avgR + ',' + avgG + ',' + avgB + ')');
+                            ctx.fillRect(rx, ry, rw, rh);
+                        } else {
+                            // 若角落恰好有渐变或色块，使用紧邻上方干净条带向下延展覆盖
+                            const stripH = Math.min(6, ry);
+                            if (stripH > 0) {
+                                ctx.drawImage(canvas, rx, ry - stripH, rw, stripH, rx, ry, rw, rh);
+                            }
+                        }
+
+                        wx.canvasToTempFilePath({
+                            canvas,
+                            fileType: 'png',
+                            quality: 1,
+                            success(out) {
+                                canvas.width = 1; canvas.height = 1;
+                                const cleanPath = out && out.tempFilePath;
+                                if (cleanPath) {
+                                    cb({ url: cleanPath, cleanPath: cleanPath, rawUrl: r.url, fileID: r.fileID, width: w, height: h });
+                                } else {
+                                    fallback();
+                                }
+                            },
+                            fail() { canvas.width = 1; canvas.height = 1; fallback(); },
+                        });
+                    } catch (e) {
+                        try { canvas.width = 1; canvas.height = 1; } catch (_) {}
+                        fallback();
+                    }
+                };
+                img.onerror = fallback;
+                img.src = localPath;
+            });
+        };
+
+        if (r.fileID) {
+            contentCheck.getCloud().then((cloud) => {
+                cloud.downloadFile({
+                    fileID: r.fileID,
+                    success(d) { processLocal(d.tempFilePath); },
+                    fail() {
+                        if (r.url) wx.downloadFile({ url: r.url, success(d2) { processLocal(d2.tempFilePath); }, fail: fallback });
+                        else fallback();
+                    },
+                });
+            }).catch(fallback);
+        } else if (r.url) {
+            wx.downloadFile({ url: r.url, success(d) { processLocal(d.tempFilePath); }, fail: fallback });
+        } else {
+            fallback();
+        }
     },
 
     // 把生成结果图设为新的图生图参考图
@@ -4692,7 +4884,9 @@ Page({
                 });
             });
         };
-        if (r.fileID) {
+        if (r.cleanPath) {
+            onDownloaded(r.cleanPath);
+        } else if (r.fileID) {
             contentCheck.getCloud().then((cloud) => {
                 cloud.downloadFile({
                     fileID: r.fileID,

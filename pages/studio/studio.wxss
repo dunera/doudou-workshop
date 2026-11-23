@@ -800,11 +800,6 @@ view, text, input, scroll-view, cover-view, slider, picker { box-sizing: border-
 .ai-footer { flex:none; padding-top:16rpx; border-top: 2rpx solid #EDE6D8; background:#F8F3E9; }
 .ai-title-wrap { display:flex; align-items:center; gap:10rpx; }
 .ai-title { font-size:34rpx; font-weight:800; color:#1B2436; }
-.ai-model-tag {
-  padding: 3rpx 12rpx; border-radius: 999rpx;
-  background: #E2F7F2; border: 1rpx solid #3ED9C0;
-  color: #168F7B; font-size: 22rpx; font-weight: 700;
-}
 .ai-head-right { display:flex; align-items:center; gap:12rpx; }
 .ai-quota-pill {
   width: auto !important; min-width: 0; flex: none;

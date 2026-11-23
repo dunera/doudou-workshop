@@ -627,7 +627,7 @@
   <!-- 后台自动出图进度 / 完成待预览浮标（收起弹窗后不阻塞画布操作） -->
   <view wx:if="{{aiLoading && !aiPanelOpen}}" class="ai-bg-pill" bindtap="openAiPanel">
     <view class="ai-bg-dot pulse"></view>
-    <text>{{aiStageText || '云端后台计算中'}} · {{aiElapsed}}s</text>
+    <text>{{aiStageText || '自动处理中'}} · {{aiElapsed}}s</text>
     <text class="ai-bg-go">查看 ›</text>
   </view>
   <view wx:elif="{{aiReadyNotice && !aiPanelOpen && aiResult}}" class="ai-bg-pill ready" bindtap="openAiResultPreview">
@@ -643,7 +643,6 @@
       <view class="ai-head">
         <view class="ai-title-wrap">
           <text class="ai-title">自动渲染出图</text>
-          <text class="ai-model-tag">云端 GPU 引擎</text>
         </view>
         <view class="ai-head-right">
           <button class="ai-quota-pill" open-type="share" data-quota="1">

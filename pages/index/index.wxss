@@ -55,11 +55,6 @@
 .ah-titles { display: flex; flex-direction: column; gap: 4rpx; min-width: 0; }
 .ah-title-row { display: flex; align-items: center; gap: 10rpx; flex-wrap: wrap; }
 .ah-title { font-size: 36rpx; font-weight: 800; color: #1B2436; }
-.ah-model {
-    padding: 3rpx 12rpx; border-radius: 999rpx;
-    background: #FFF3D9; border: 1rpx solid #F5D99B;
-    color: #B87B00; font-size: 22rpx; font-weight: 700;
-}
 .ah-sub { font-size: 25rpx; color: #6E7C90; }
 .ah-go { font-size: 27rpx; font-weight: 700; color: #0F6E5E; padding-left: 10rpx; flex: none; }
 .ah-desc { display: block; font-size: 26rpx; color: #4C5A6E; line-height: 1.45; margin-bottom: 18rpx; }

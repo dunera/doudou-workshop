@@ -17,7 +17,6 @@
                 <view class="ah-titles">
                     <view class="ah-title-row">
                         <text class="ah-title">拼豆创意工坊</text>
-                        <text class="ah-model">云端 GPU 引擎</text>
                     </view>
                     <text class="ah-sub">照片转拼豆初版 · 12 种拼豆画风</text>
                 </view>

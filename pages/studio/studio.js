@@ -4690,7 +4690,7 @@ Page({
                     const isTimeout = msg.indexOf('timeout') >= 0 || msg.indexOf('-504003') >= 0 || msg.indexOf('TIME_OUT') >= 0;
                     wx.showModal({
                         title: isTimeout ? '生成超时了' : '生成未完成',
-                        content: isTimeout ? '云端渲染耗时较长，请稍后重试' : '网络开小差了，请检查网络后重试',
+                        content: isTimeout ? '后台渲染耗时较长，请稍后重试' : '网络开小差了，请检查网络后重试',
                         showCancel: false,
                     });
                 },

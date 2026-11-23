@@ -125,7 +125,7 @@
               <view class="eb-main"></view>
             </view>
             <text class="es-t">还没有图纸</text>
-            <text class="es-s">{{mode==='image'?'用自动渲染出图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用云端出图生成初版直接开画'}}</text>
+            <text class="es-s">{{mode==='image'?'用自动渲染出图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用自动出图生成初版直接开画'}}</text>
 
             <!-- 突出展示：自动渲染出图主卡片 -->
             <view class="es-ai-hero" bindtap="openAiPanel">
@@ -135,7 +135,7 @@
                 </view>
                 <view class="eah-quota">剩余 {{quotaRemaining}} 次 ›</view>
               </view>
-              <text class="eah-desc">上传照片并挑选转换灵感，云端直出可编辑拼豆图纸</text>
+              <text class="eah-desc">上传照片并挑选转换灵感，直出可编辑拼豆图纸</text>
               <view class="eah-actions">
                 <view class="eah-btn primary" data-mode="image" catchtap="openAiPanel">🪄 照片转拼豆风</view>
                 <view wx:if="{{false}}" class="eah-btn mint" data-mode="text" catchtap="openAiPanel">✨ 文生图创作</view>
@@ -624,7 +624,7 @@
   <canvas type="2d" id="sampleCanvas" class="offscreen"></canvas>
   <canvas type="2d" id="posterCanvas" class="offscreen"></canvas>
 
-  <!-- 后台云端出图进度 / 完成待预览浮标（收起弹窗后不阻塞画布操作） -->
+  <!-- 后台自动出图进度 / 完成待预览浮标（收起弹窗后不阻塞画布操作） -->
   <view wx:if="{{aiLoading && !aiPanelOpen}}" class="ai-bg-pill" bindtap="openAiPanel">
     <view class="ai-bg-dot pulse"></view>
     <text>{{aiStageText || '云端后台计算中'}} · {{aiElapsed}}s</text>

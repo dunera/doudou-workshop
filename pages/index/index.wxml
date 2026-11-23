@@ -24,7 +24,7 @@
             </view>
             <text class="ah-go">进入 ›</text>
         </view>
-        <text class="ah-desc">上传照片并挑选转换灵感，云端直出可编辑拼豆图纸</text>
+        <text class="ah-desc">上传照片并挑选转换灵感，直出可编辑拼豆图纸</text>
         <view class="ah-actions">
             <view class="ah-btn primary" catchtap="goAiImage">🪄 照片转拼豆风</view>
             <view wx:if="{{false}}" class="ah-btn mint" catchtap="goAiText">✨ 文生图创作</view>

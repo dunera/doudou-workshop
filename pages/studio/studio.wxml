@@ -125,13 +125,13 @@
               <view class="eb-main"></view>
             </view>
             <text class="es-t">还没有图纸</text>
-            <text class="es-s">{{mode==='image'?'用后台渲染出图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用云端出图生成初版直接开画'}}</text>
+            <text class="es-s">{{mode==='image'?'用自动渲染出图，或选一张照片自动生成拼豆图纸':'从下面挑个模板，或者用云端出图生成初版直接开画'}}</text>
 
-            <!-- 突出展示：后台渲染出图主卡片 -->
+            <!-- 突出展示：自动渲染出图主卡片 -->
             <view class="es-ai-hero" bindtap="openAiPanel">
               <view class="eah-top">
                 <view class="eah-title-row">
-                  <text class="eah-title">✨ 后台渲染出图</text>
+                  <text class="eah-title">✨ 自动渲染出图</text>
                 </view>
                 <view class="eah-quota">剩余 {{quotaRemaining}} 次 ›</view>
               </view>
@@ -200,7 +200,7 @@
                 <image wx:if="{{srcImage}}" class="pac-thumb" src="{{srcImage}}" mode="aspectFill"/>
                 <view wx:else class="pac-badge">云端拼豆</view>
                 <view class="pac-info">
-                  <text class="pac-title">{{srcImage ? '云端转拼豆图纸初版风格' : '后台渲染出图 · 照片转初版'}}</text>
+                  <text class="pac-title">{{srcImage ? '云端转拼豆图纸初版风格' : '自动渲染出图 · 照片转初版'}}</text>
                   <text class="pac-desc">{{srcImage ? '把当前照片转成像素/Q版拼豆初版，出图更清晰' : '上传照片并选转换风格，一键生成拼豆像素初版图'}}</text>
                 </view>
               </view>
@@ -636,13 +636,13 @@
     <text class="ai-bg-go">去预览 ›</text>
   </view>
 
-  <!-- 后台渲染出图面板 -->
+  <!-- 自动渲染出图面板 -->
   <view class="ai-mask" wx:if="{{aiPanelOpen}}" bindtap="closeAiPanel">
     <view class="ai-panel" catchtap="noop">
       <view class="ai-grab"></view>
       <view class="ai-head">
         <view class="ai-title-wrap">
-          <text class="ai-title">后台渲染出图</text>
+          <text class="ai-title">自动渲染出图</text>
           <text class="ai-model-tag">云端 GPU 引擎</text>
         </view>
         <view class="ai-head-right">
@@ -722,7 +722,7 @@
         </view>
 
         <view class="ai-tip-box">
-          <text class="ai-tip-text">💡 后台渲染后将先展示底图预览，确认满意再一键转为可编辑拼豆图纸。</text>
+          <text class="ai-tip-text">💡 自动渲染后将先展示底图预览，确认满意再一键转为可编辑拼豆图纸。</text>
         </view>
         </scroll-view>
 
@@ -737,7 +737,7 @@
               <view class="ai-r-btn ghost" bindtap="closeAiPanel">收起先逛逛（后台继续计算）</view>
             </view>
           </view>
-          <view wx:else class="gen-btn ai-gen" bindtap="aiGenerate">✨ 后台渲染出图并预览</view>
+          <view wx:else class="gen-btn ai-gen" bindtap="aiGenerate">✨ 自动渲染出图并预览</view>
         </view>
       </block>
 
